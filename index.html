@@ -7,6 +7,8 @@
 <!-- These lines make Edge treat this page as an installable app -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
+<!-- Icon used when you "Add to Home Screen" on an iPhone / iPad -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- Colour behind the minimize / close buttons. Keep it the same as theme_color in manifest.webmanifest -->
 <meta name="theme-color" content="#0B0B0D">
 <meta name="color-scheme" content="dark">
@@ -416,7 +418,7 @@
     <h3>Edit from the widget (optional)</h3>
     Save link
     <input type="text" id="saveUrl" placeholder="https://script.google.com/macros/s/.../exec">
-    <div class="note">The "Web app URL" of your Schedule Saver script. Leave empty to keep the widget read-only. Keep this link private: anyone who has it can change your schedule.</div>
+    <div class="note">The "Web app URL" of your Schedule Saver script. Paste only this (leave Sheet link empty) and the widget finds your sheet by itself. Leave empty to keep the widget read-only. Keep this link private: anyone who has it can change your schedule.</div>
   </div>
 
   <div id="panelMsg"></div>
@@ -461,6 +463,16 @@ function blank(slots) { return { slots: slots.slice(), cells: slots.map(() => DA
 function todayIndex() { return (new Date().getDay() + 6) % 7; }   // Monday = 0
 
 let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule', saveUrl:'' }, store.get('settings', {}));
+// When the widget is opened from your Schedule Saver script, the script tells it which sheet
+// and save link to use (window.SCHEDULE_PRESET). On GitHub there is no preset, so nothing changes.
+const PRESET = window.SCHEDULE_PRESET || null;
+if (PRESET && PRESET.saveUrl && (!settings.saveUrl || settings.sheetId === PRESET.sheetId)) {
+  settings.mode = 'sheet';
+  settings.sheetId = PRESET.sheetId;
+  settings.sheetTab = PRESET.sheetTab || settings.sheetTab;
+  settings.saveUrl = PRESET.saveUrl;
+  store.set('settings', settings);
+}
 let guest = store.get('guest', null) || blank(DEFAULT_SLOTS);     // what you typed in the widget
 let sheet = store.get('sheetCache', null);                        // last copy read from the Google Sheet
 let viewDay = todayIndex();
@@ -830,6 +842,12 @@ document.getElementById('save').onclick = () => {
   const mode = panel.querySelector('input[name=mode]:checked').value;
   if (mode === 'sheet') {
     const id = sheetIdFrom(document.getElementById('sheetLink').value);
+    const saveOnly = document.getElementById('saveUrl').value.trim();
+    if (!id && /^https:\/\/script\.google\.com\/.+\/exec$/.test(saveOnly)) {   // only a save link: let it find the sheet
+      panel.classList.remove('open');
+      connectWithSaveLink(saveOnly);
+      return;
+    }
     if (!id) { document.getElementById('panelMsg').textContent = 'That does not look like a Google Sheets link. Copy it from the address bar of your sheet.'; return; }
     if (id !== settings.sheetId) { sheet = null; store.set('sheetCache', null); }
     settings.sheetId = id;
@@ -1217,7 +1235,37 @@ if (isApp && !store.get('sized', false)) {
 }
 
 // Lets the app open even when there is no internet (shows the last saved copy)
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (!PRESET && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ===== ONE-TAP SETUP =====
+// Give it only the save link: it asks your Schedule Saver script which sheet and tab to use,
+// then switches to "My own Google Sheet" with editing on.
+function connectWithSaveLink(url) {
+  settings.saveUrl = url; store.set('settings', settings);
+  flashNote('Connecting...', '');
+  return fetch(url + '?config=1')
+    .then(r => r.json())
+    .then(cfg => {
+      if (!cfg || !cfg.sheetId) throw new Error('no sheet');
+      if (cfg.sheetId !== settings.sheetId) { sheet = null; store.set('sheetCache', null); }
+      settings.mode = 'sheet';
+      settings.sheetId = cfg.sheetId;
+      settings.sheetTab = cfg.sheetTab || settings.sheetTab;
+      store.set('settings', settings);
+      sheetNote = '';
+      draw(true); loadSheet();
+      flashNote('Connected to your Google Sheet ✓', 'ok', 4000);
+    })
+    .catch(() => flashNote('Could not connect. Check the save link and the internet.', 'bad', 8000));
+}
+// Opening the widget as  .../schedule-widget/#save=<save link>  sets everything up in one tap.
+// The link is then removed from the address bar.
+const setupMatch = location.hash.match(/save=([^&]+)/);
+if (setupMatch) {
+  window.history.replaceState(null, '', location.pathname + location.search);   // (window. because "history" is also your weekly history above)
+  const url = decodeURIComponent(setupMatch[1]);
+  if (/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) connectWithSaveLink(url);
+}
 
 // ===== START =====
 lastWeek = weekId();
