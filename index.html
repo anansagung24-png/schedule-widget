@@ -8,133 +8,225 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <!-- Colour behind the minimize / close buttons. Keep it the same as theme_color in manifest.webmanifest -->
-<meta name="theme-color" content="#E2DBDD">
-<meta name="color-scheme" content="light">
-<!-- Elegant title font. If you're offline it quietly falls back to a font already on Windows. -->
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="color-scheme" content="dark">
+<!-- Fonts: Anton (big bold titles) + Barlow Semi Condensed (everything else).
+     If you're offline it quietly falls back to fonts already on Windows. -->
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* =========================================================
+     THEME: STAGG FORCE x Persona 5 (style only)
+     Change the colours here and the whole widget follows.
+     ========================================================= */
+  :root {
+    --ink:    #0B0B0D;   /* background (STAGG black) */
+    --panel:  #151518;   /* boxes */
+    --panel2: #1B1B1F;   /* every other row */
+    --line:   #2A2A30;   /* thin lines */
+    --white:  #F5F5F7;
+    --mute:   #8C8C96;
+    --blue:   #2D7FF9;   /* STAGG FORCE blue */
+    --blueD:  #1B5FD0;
+    --red:    #E5141B;   /* Persona red */
+    --redD:   #A30D12;
+    --cut:    7px;       /* how slanted the buttons are */
+  }
   html, body { height:100%; }
   [hidden] { display:none !important; }
   body {
-    margin:0; color:#4A4A55; font-family:"Segoe UI",Arial,sans-serif; font-size:13px;
-    display:flex; flex-direction:column; overflow:hidden;
-    /* soft watercolour background */
+    margin:0; color:var(--white); font-family:"Barlow Semi Condensed","Segoe UI",Arial,sans-serif; font-size:14px;
+    display:flex; flex-direction:column; overflow:hidden; position:relative;
     background:
-      radial-gradient(ellipse at 12% 18%, rgba(205,232,236,0.90), transparent 45%),
-      radial-gradient(ellipse at 62% 6%,  rgba(248,214,196,0.85), transparent 40%),
-      radial-gradient(ellipse at 94% 12%, rgba(214,212,220,0.90), transparent 38%),
-      radial-gradient(ellipse at 4% 78%,  rgba(246,222,214,0.80), transparent 40%),
-      radial-gradient(ellipse at 86% 96%, rgba(150,208,204,0.90), transparent 45%),
-      radial-gradient(ellipse at 40% 100%,rgba(190,220,214,0.80), transparent 45%),
-      #F3EEEA;
+      radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1.6px) 0 0 / 7px 7px,   /* halftone dots */
+      var(--ink);
   }
-  .serif { font-family:"Cormorant Garamond","Palatino Linotype","Book Antiqua",Georgia,serif; }
+  /* big red shard (top right) and blue slash (bottom left) behind everything */
+  body::before, body::after { content:""; position:fixed; z-index:0; pointer-events:none; }
+  body::before {
+    top:-40px; right:-60px; width:58%; height:150px; background:var(--red);
+    clip-path:polygon(22% 0, 100% 0, 100% 78%, 0 100%);
+    animation:shardIn .7s cubic-bezier(.2,.9,.3,1.15) both;
+  }
+  body::after {
+    left:-30px; bottom:0; width:46%; height:5px; background:var(--blue);
+    transform:skewX(-35deg); animation:slashIn .8s .15s cubic-bezier(.2,.9,.3,1.1) both;
+  }
+  @keyframes shardIn { from { transform:translate(60%,-60%) rotate(8deg); } to { transform:none; } }
+  @keyframes slashIn { from { transform:translateX(-110%) skewX(-35deg); } to { transform:skewX(-35deg); } }
+  body > * { position:relative; z-index:1; }
+  .tabsRow, .dragbar { z-index:3; }   /* keep the page switch above the Progress background */
+  .serif { font-family:"Anton","Impact","Arial Narrow Bold",sans-serif; font-weight:400; letter-spacing:1px; text-transform:uppercase; }
 
-  /* ---- strip at the very top, used only when the app has no title bar ----
-     You can drag the window by this strip (and by the big title). */
+  /* ---- strip at the very top, used only when the app has no title bar ---- */
   .dragbar { display:none; }
   body.wco .dragbar {
-    display:flex; align-items:center; box-sizing:border-box; position:relative; z-index:2;
+    display:flex; align-items:center; box-sizing:border-box;
     height:env(titlebar-area-height, 33px); width:env(titlebar-area-width, 100%);
     padding-left:calc(env(titlebar-area-x, 0px) + 14px);
-    font-size:15px; font-weight:600; color:#6F8794; white-space:nowrap;
+    font-size:15px; color:var(--white); white-space:nowrap;
     app-region:drag; -webkit-app-region:drag;
   }
-  body.pg-progress .dragbar { color:#FFFFFF; text-shadow:0 1px 6px rgba(70,80,130,0.6); }
   body.wco .row.title, body.wco .tabsRow, body.wco #pageProgress header { app-region:drag; -webkit-app-region:drag; }
   body.wco .row.title #clock { display:none; }
   body.wco .bar { padding-top:0; }
   button, input, a, label { app-region:no-drag; -webkit-app-region:no-drag; }
 
+  /* ---- buttons: slanted Persona-style cards ---- */
+  button {
+    font:inherit; font-weight:700; text-transform:uppercase; letter-spacing:.5px;
+    color:var(--ink); background:var(--white); border:0; padding:4px 14px; cursor:pointer;
+    clip-path:polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+    transition:transform .15s, background-color .15s, color .15s;
+  }
+  button:hover { background:var(--red); color:#fff; transform:translateY(-1px) rotate(-1.5deg); }
+  button:active { transform:scale(.94); }
+  button:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--blue); }
+  input:focus-visible { outline:2px solid var(--blue); outline-offset:1px; }
+  button.on, button.on:hover { background:var(--blue); color:#fff; }
+  .seg { display:flex; gap:2px; }
+  #gear { font-size:16px; padding:2px 12px; }
+
   /* ---- Schedule / Progress switch ---- */
-  .tabsRow { display:flex; justify-content:center; padding:8px 12px 0; position:relative; z-index:2; }
-  .tabs { display:flex; }
-  .tabs button { border-radius:0; padding:3px 14px; }
-  .tabs button:first-child { border-radius:16px 0 0 16px; border-right:0; }
-  .tabs button:last-child  { border-radius:0 16px 16px 0; }
+  .tabsRow { display:flex; justify-content:center; padding:10px 12px 0; }
+  .tabs { display:flex; gap:4px; }
+  .tabs button { font-family:"Anton","Impact",sans-serif; font-weight:400; font-size:15px; letter-spacing:1.5px; padding:3px 18px; }
+  .tabs button.on, .tabs button.on:hover { background:var(--red); color:#fff; transform:rotate(-3deg) scale(1.08); box-shadow:none; }
 
   /* ---- top bar ---- */
-  .bar { padding:8px 12px 8px; }
+  .bar { padding:8px 12px 10px; }
   .row { display:flex; align-items:center; gap:8px; }
-  .row + .row { margin-top:6px; }
-  h1 { margin:0; flex:1; min-width:0; font-weight:500; font-size:28px; letter-spacing:0.5px; color:#5B8399;
-       white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #clock { font-size:16px; font-weight:600; color:#6F8794; white-space:nowrap; }
+  .row + .row { margin-top:8px; }
+  h1 { margin:0; flex:1; min-width:0; font-size:30px; line-height:1.15; white-space:nowrap; overflow:hidden; }
+  #clock { font-size:15px; font-weight:700; color:var(--white); white-space:nowrap;
+           background:var(--ink); padding:2px 10px; transform:skewX(-10deg); border-left:3px solid var(--red); }
   .spacer { flex:1; }
-  button { font:inherit; color:#3F6B82; background:#F4E9E0; border:2px solid #A49FB0; border-radius:6px;
-           padding:3px 9px; cursor:pointer; }
-  button:hover { background:#FBF3EC; }
-  button:focus-visible, input:focus-visible { outline:2px solid #5B8399; outline-offset:1px; }
-  button.on { background:#5B8399; color:#fff; border-color:#5B8399; }
-  .seg { display:flex; }
-  .seg button { border-radius:0; }
-  .seg button:first-child { border-radius:6px 0 0 6px; border-right:0; }
-  .seg button:last-child  { border-radius:0 6px 6px 0; }
+
+  /* ---- ransom-note title: every letter is its own little cut-out ---- */
+  .ransom { display:inline-flex; align-items:center; gap:1px; padding:4px 2px; }
+  .ransom .rl {
+    display:inline-block; padding:0 4px; line-height:1.05; transform:rotate(var(--r)) translateY(var(--y));
+    animation:letterIn .45s cubic-bezier(.2,1.6,.4,1) both; animation-delay:calc(var(--i) * 40ms);
+  }
+  .ransom .sp { width:8px; }
+  .rl.a { background:var(--white); color:var(--ink); font-family:"Anton","Impact",sans-serif; }
+  .rl.b { background:var(--ink);   color:var(--white); font-family:"Anton","Impact",sans-serif; box-shadow:0 0 0 2px var(--white); }
+  .rl.c { background:var(--red);   color:#fff; font-family:Georgia,"Times New Roman",serif; font-weight:700; font-style:italic; }
+  .rl.d { background:var(--white); color:var(--red); font-family:"Arial Black","Segoe UI Black",sans-serif; }
+  .rl.e { background:var(--blue);  color:#fff; font-family:"Anton","Impact",sans-serif; }
+  @keyframes letterIn { from { opacity:0; transform:scale(.2) rotate(-40deg); } to { opacity:1; transform:rotate(var(--r)) translateY(var(--y)); } }
 
   /* ---- schedule page ---- */
   #pageSchedule { flex:1; min-height:0; display:flex; flex-direction:column; }
   .scroll { flex:1; min-height:0; overflow:auto; padding:0 12px; }
-  table { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; border:4px solid #A49FB0; }
+  table { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; border:3px solid var(--white); background:var(--panel); }
   table.week { min-width:900px; }
   col.c-time { width:58px; }
-  table.day  col.c-label { width:86px; }
+  table.day  col.c-label { width:90px; }
   table.week col.c-label { width:5.6%; }
-  /* every row has a set height, so extra space is shared by all rows instead of stretching the header */
-  th { height:34px; background:#BCD9D9; color:#3F6B82; padding:0; border:2px solid #A49FB0;
-       font-family:"Cormorant Garamond","Palatino Linotype","Book Antiqua",Georgia,serif;
-       font-weight:600; font-size:19px; letter-spacing:0.5px; }
-  th.today-head { background:#5B8399; color:#fff; }
-  td { height:24px; background:#F4E9E0; border-bottom:2px solid #A49FB0; padding:0 7px;
-       overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  td.time  { background:#BCD9D9; color:#3F6B82; font-weight:600; text-align:center; border-right:2px solid #A49FB0;
-             font-family:"Cormorant Garamond","Palatino Linotype",Georgia,serif; font-size:16px; padding:0; }
-  td.label { text-align:center; padding:0 3px; border-right:1px solid rgba(164,159,176,0.55); }
-  td.task  { border-right:2px solid #A49FB0; }
+  table.week td.label { font-size:11px; letter-spacing:0; }
+  th { height:32px; background:var(--white); color:var(--ink); padding:0; border:2px solid var(--ink);
+       font-family:"Anton","Impact",sans-serif; font-weight:400; font-size:17px; letter-spacing:1.5px; text-transform:uppercase; }
+  th.today-head { background:var(--red); color:#fff; }
+  td { height:24px; background:var(--panel); color:var(--white); border-bottom:1px solid var(--line); padding:0 8px;
+       overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:14px; font-weight:500; }
+  tr:nth-child(odd) td { background-color:var(--panel2); }
+  td.time  { background:#000 !important; color:var(--white); font-weight:700; text-align:center; padding:0;
+             border-right:3px solid var(--red); font-size:14px; letter-spacing:.5px; }
+  td.label { text-align:center; padding:0 3px; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.5px;
+             border-right:1px solid var(--line);
+             background-image:linear-gradient(115deg, transparent 0 82%, rgba(0,0,0,0.28) 82%); }   /* little slash on every label */
+  td.task  { border-right:2px solid var(--line); }
   td input { width:100%; height:100%; box-sizing:border-box; border:0; margin:0; padding:0; background:transparent;
-             font:inherit; color:inherit; text-overflow:ellipsis; outline:none; }
+             font:inherit; color:inherit; text-transform:inherit; letter-spacing:inherit; text-overflow:ellipsis; outline:none; caret-color:var(--red); }
   td.label input { text-align:center; }
-  /* a task that is ticked on the Progress page gets a green tick here */
-  td.task.done { background:#E1EFE4; color:#3D6B58; padding-left:20px; position:relative; }
-  td.task.done::before { content:"\2713"; position:absolute; left:6px; top:50%; transform:translateY(-50%); font-weight:700; color:#4D8A6E; }
-  td:focus-within { box-shadow: inset 0 0 0 2px #5B8399; }
+  td.task.done { background-color:#0F2547 !important; color:#9CC2FF; padding-left:22px; position:relative; }
+  td.task.done::before { content:"\2713"; position:absolute; left:7px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--blue); }
+  td:focus-within { box-shadow:inset 0 0 0 2px var(--blue); }
+  td.task:focus-within { background-color:#10203A !important; }
 
-  .now { animation:pulse 2.5s ease-in-out infinite; }
-  @keyframes pulse {
-    0%,100% { box-shadow: inset 0 0 0 2px rgba(220,38,38,0.25); background-color: rgba(254,226,226,0.35); }
-    50%     { box-shadow: inset 0 0 0 3px rgba(220,38,38,0.95); background-color: rgba(252,165,165,0.85); }
+  /* rows slide in, slanted, when you change day or view */
+  #grid.enter td, #grid.enter th { animation:rowIn .38s cubic-bezier(.2,.9,.3,1.15) both; animation-delay:calc(var(--i, 0) * 22ms); }
+  @keyframes rowIn { from { opacity:0; transform:translateX(-26px) skewX(-14deg); } to { opacity:1; transform:none; } }
+
+  /* the box for right now: red, pulsing, with moving stripes */
+  .now {
+    color:#fff !important;
+    background-image:repeating-linear-gradient(115deg, rgba(255,255,255,0) 0 14px, rgba(255,255,255,0.14) 14px 20px) !important;
+    background-size:40px 100% !important;
+    animation:pulse 2s ease-in-out infinite, stripes 1.4s linear infinite;
   }
+  .now input { color:#fff; }
+  @keyframes pulse {
+    0%,100% { background-color:var(--redD); box-shadow:inset 0 0 0 2px #FF4D53; }
+    50%     { background-color:var(--red);  box-shadow:inset 0 0 0 3px #fff; }
+  }
+  @keyframes stripes { to { background-position:40px 0; } }
 
-  #status { padding:6px 14px 8px; font-size:12px; color:#5F7480; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* saving an edit */
+  td.saving { background-image:repeating-linear-gradient(115deg, rgba(45,127,249,.35) 0 6px, transparent 6px 12px) !important;
+              background-size:24px 100% !important; animation:stripes .5s linear infinite; }
+  td.saved  { animation:saved .8s ease-out; }
+  @keyframes saved { 0% { background-color:#fff; color:var(--ink); box-shadow:inset 0 0 0 3px var(--blue); }
+                     100% { box-shadow:inset 0 0 0 0 var(--blue); } }
+  td.failed { box-shadow:inset 0 0 0 2px var(--red) !important; animation:shake .4s; }
+  @keyframes shake { 25% { transform:translateX(-3px); } 50% { transform:translateX(3px); } 75% { transform:translateX(-2px); } }
+
+  #status { padding:6px 14px 10px; font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #status b { color:var(--white); }
+  #status.ok b { color:#7FB2FF; }
+  #status.bad b { color:#FF6B70; }
+
+  /* ---- page switch: a red slash wipes across ---- */
+  #swipe { position:fixed; inset:-10% auto -10% 0; width:70%; z-index:50; background:var(--red); pointer-events:none;
+           transform:translateX(-160%) skewX(-20deg); border-right:10px solid var(--white); }
+  #swipe.go { animation:swipe .55s cubic-bezier(.6,0,.3,1); }
+  @keyframes swipe { from { transform:translateX(-160%) skewX(-20deg); } to { transform:translateX(230%) skewX(-20deg); } }
+  .pageIn { animation:pageIn .45s .12s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes pageIn { from { clip-path:polygon(0 0, 0 0, 0 100%, 0 100%); }
+                      to   { clip-path:polygon(0 0, 130% 0, 115% 100%, 0 100%); } }
 
   /* ---- progress page ---- */
-  #pageProgress { flex:1; min-height:0; overflow:auto; position:relative; color:#3F4A5C; }
-  .sky { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-  #pageProgress main { position:relative; z-index:1; max-width:460px; margin:0 auto; padding:6px 12px 24px; }
-  #pageProgress header { text-align:center; margin-bottom:8px; }
-  #pageProgress header h1 { flex:none; font-size:32px; color:#fff; text-shadow:0 1px 8px rgba(80,90,140,0.45); }
-  .weekRange { color:#fff; font-size:14px; text-shadow:0 1px 6px rgba(80,90,140,0.5); }
-  .card { position:relative; background:rgba(251,246,241,0.86); border:2px solid rgba(164,159,176,0.65); border-radius:16px;
-          padding:12px 14px; margin-bottom:12px; backdrop-filter:blur(3px); }
-  .card h2 { margin:0 0 8px; font-weight:600; font-size:21px; color:#5B8399; }
-  .muted { color:#7A8796; font-size:12px; }
+  #pageProgress { flex:1; min-height:0; overflow:auto; color:#16161A; }
+  .sky { position:fixed; inset:0; z-index:0; pointer-events:none;
+         background:
+           radial-gradient(circle at 50% 12%, rgba(229,20,27,0.9) 0, rgba(229,20,27,0.35) 30%, rgba(229,20,27,0) 60%),
+           repeating-conic-gradient(from -4deg at 50% 12%, rgba(255,255,255,0.06) 0 8deg, transparent 8deg 16deg),
+           radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1.6px) 0 0 / 7px 7px,
+           var(--ink); }
+  #pageProgress main { position:relative; z-index:1; max-width:460px; margin:0 auto; padding:6px 14px 28px; }
+  #pageProgress header { text-align:center; margin-bottom:12px; }
+  #pageProgress header h1 { flex:none; font-size:30px; overflow:visible; }
+  .weekRange { color:var(--white); font-size:14px; font-weight:600; letter-spacing:.5px; margin-top:4px; }
+  .card { position:relative; background:var(--white); border:3px solid var(--ink); padding:12px 14px; margin-bottom:16px;
+          box-shadow:6px 6px 0 var(--red); transform:rotate(-0.6deg); }
+  main .card:nth-of-type(even) { transform:rotate(0.6deg); box-shadow:-6px 6px 0 var(--blue); }
+  .pageIn .card { animation:cardIn .5s cubic-bezier(.2,1.3,.4,1) both; }
+  .pageIn .card:nth-of-type(2) { animation-delay:.08s; } .pageIn .card:nth-of-type(3) { animation-delay:.16s; } .pageIn .card:nth-of-type(4) { animation-delay:.24s; }
+  @keyframes cardIn { from { opacity:0; transform:translateX(-40px) rotate(-6deg); } }
+  .card h2 { margin:0 0 10px; font-size:20px; color:var(--ink); display:inline-block; position:relative; }
+  .card h2::after { content:""; position:absolute; left:-4px; right:-10px; bottom:1px; height:7px; background:var(--red); z-index:-1; transform:skewX(-25deg); opacity:.9; }
+  .muted { color:#6B6B75; font-size:12px; }
 
-  .flight { background:rgba(255,255,255,0.20); border-color:rgba(255,255,255,0.7); padding-bottom:4px; }
-  #pct { font-size:42px; font-weight:600; color:#fff; line-height:1; text-shadow:0 1px 10px rgba(70,80,130,0.5); }
-  #count { color:#fff; font-size:14px; text-shadow:0 1px 6px rgba(70,80,130,0.6); }
+  .flight { background:rgba(0,0,0,0.55); border-color:var(--white); color:var(--white); padding-bottom:4px; transform:rotate(0); box-shadow:6px 6px 0 var(--red); }
+  #pct { font-size:50px; color:#fff; line-height:1; text-shadow:4px 4px 0 var(--red); }
+  #count { color:var(--white); font-size:14px; font-weight:600; }
   #flightSvg { width:100%; height:auto; display:block; overflow:visible; }
 
   .tiercard { text-align:center; overflow:hidden; }
   #badgeWrap { height:176px; display:flex; align-items:center; justify-content:center; }
-  #tierName { font-weight:700; line-height:1.1; }
-  #tierName.epic { letter-spacing:2px; background:linear-gradient(90deg,#E78AB0,#8E7CC3,#5FA8D3,#4FB8A4,#E0A93B);
-                   -webkit-background-clip:text; background-clip:text; color:transparent; }
-  #hint { margin:4px 0 4px; color:#6B7686; }
-  .toast { position:absolute; left:50%; top:14px; transform:translateX(-50%); font-weight:700; font-size:20px; color:#fff;
-           background:#5B8399; padding:3px 14px; border-radius:20px; opacity:0; pointer-events:none; white-space:nowrap; }
+  #tierName { line-height:1.1; }
+  #tierName.epic { letter-spacing:3px; background:linear-gradient(90deg,var(--red),#FF7A3D,#FFD23F,var(--blue),#8E7CC3,var(--red));
+                   background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:sheen 3s linear infinite; }
+  @keyframes sheen { to { background-position:200% 0; } }
+  #hint { margin:4px 0 4px; color:#4A4A55; font-weight:600; }
+  .toast { position:absolute; left:50%; top:14px; transform:translateX(-50%) rotate(-4deg); font-family:"Anton","Impact",sans-serif; font-size:22px;
+           letter-spacing:1px; color:#fff; background:var(--red); padding:3px 18px; opacity:0; pointer-events:none; white-space:nowrap;
+           clip-path:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
   .toast.show { animation:toast 1.6s ease-out; }
-  @keyframes toast { 0%{opacity:0; transform:translate(-50%,10px);} 15%{opacity:1; transform:translate(-50%,0);} 75%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-14px);} }
+  @keyframes toast { 0%{opacity:0; transform:translate(-50%,10px) rotate(-12deg) scale(.6);} 15%{opacity:1; transform:translate(-50%,0) rotate(-4deg) scale(1.1);}
+                     25%{transform:translate(-50%,0) rotate(-4deg) scale(1);} 75%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-14px) rotate(-4deg);} }
   .pop { animation:pop 0.7s cubic-bezier(.2,1.7,.4,1); }
-  @keyframes pop { 0%{transform:scale(0.4);} 100%{transform:scale(1);} }
+  @keyframes pop { 0%{transform:scale(0.4) rotate(-20deg);} 100%{transform:scale(1);} }
 
   /* moving parts: only the top 3 badges move */
   .spin    { animation:spin 9s linear infinite; transform-box:view-box; transform-origin:0 0; }
@@ -149,54 +241,61 @@
   .glowP   { animation:glowP 2.2s ease-in-out infinite; }
   @keyframes glowP { 0%,100%{filter:drop-shadow(0 0 6px rgba(190,150,255,0.7));} 50%{filter:drop-shadow(0 0 18px rgba(120,210,230,1));} }
 
-  .ptask { display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid rgba(164,159,176,0.35); cursor:pointer; font-size:14px; position:relative; }
+  .ptask { display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid #D9D9DE; cursor:pointer; font-size:15px; font-weight:600; position:relative; }
   .ptask:last-child { border-bottom:0; }
+  .ptask:hover { background:#ECECF0; }
   .ptask input { position:absolute; opacity:0; width:1px; height:1px; }
-  .box { width:20px; height:20px; border:2px solid #A49FB0; border-radius:6px; background:#fff; flex:none;
-         display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; }
-  .ptask input:checked + .box { background:#5B8399; border-color:#5B8399; }
+  .box { width:20px; height:20px; border:2px solid var(--ink); background:#fff; flex:none; transform:rotate(-6deg);
+         display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:700; transition:transform .2s; }
+  .ptask input:checked + .box { background:var(--red); border-color:var(--red); animation:tickPop .35s cubic-bezier(.2,1.8,.4,1); }
   .ptask input:checked + .box::after { content:"\2713"; }
-  .ptask input:focus-visible + .box { outline:2px solid #5B8399; outline-offset:2px; }
-  .ptask input:checked ~ .name { color:#8A93A0; text-decoration:line-through; }
+  @keyframes tickPop { from { transform:scale(.3) rotate(-40deg); } to { transform:rotate(-6deg); } }
+  .ptask input:focus-visible + .box { outline:2px solid var(--blue); outline-offset:2px; }
+  .ptask input:checked ~ .name { color:#9A9AA3; text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:2px; }
   .ptask .name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .times { margin-left:auto; color:#9AA3AE; font-size:12px; }
+  .times { margin-left:auto; color:#8C8C96; font-size:12px; }
 
-  .seg2 { display:flex; }
-  .seg2 button { font-size:12px; padding:2px 10px; }
-  .seg2 button:first-child { border-radius:14px 0 0 14px; border-right:0; }
-  .seg2 button:last-child  { border-radius:0 14px 14px 0; }
-  .wk { display:flex; align-items:center; gap:10px; padding:5px 4px; border-bottom:1px solid rgba(164,159,176,0.35); }
+  .seg2 { display:flex; gap:2px; }
+  .seg2 button { font-size:12px; padding:2px 12px; background:#E2E2E7; }
+  .seg2 button.on { background:var(--blue); }
+  .wk { display:flex; align-items:center; gap:10px; padding:5px 4px; border-bottom:1px solid #D9D9DE; }
   .wk:last-child { border-bottom:0; }
-  .wk.thisweek { background:rgba(255,255,255,0.65); border-radius:8px; }
-  .wk .pos { width:16px; text-align:right; color:#9AA3AE; font-size:12px; }
-  .wk .tier { font-weight:700; font-size:17px; line-height:1.1; }
-  .wk .when { font-size:12px; color:#7A8796; }
-  .wk .right { margin-left:auto; text-align:right; font-size:12px; color:#7A8796; white-space:nowrap; }
-  .rank { display:flex; align-items:center; gap:8px; padding:3px 0; }
-  .rank .n { width:18px; color:#9AA3AE; text-align:right; flex:none; }
+  .wk.thisweek { background:#FFE5E6; border-left:4px solid var(--red); }
+  .wk .pos { width:16px; text-align:right; color:#8C8C96; font-size:12px; }
+  .wk .tier { font-size:17px; line-height:1.1; }
+  .wk .when { font-size:12px; color:#6B6B75; }
+  .wk .right { margin-left:auto; text-align:right; font-size:12px; color:#6B6B75; white-space:nowrap; }
+  .rank { display:flex; align-items:center; gap:8px; padding:3px 0; font-weight:600; }
+  .rank .n { width:18px; color:var(--red); text-align:right; flex:none; font-family:"Anton","Impact",sans-serif; font-weight:400; }
   .rank .nm { width:120px; flex:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .rank .bar2 { height:8px; border-radius:4px; background:#BCD9D9; }
+  .rank .bar2 { height:9px; background:linear-gradient(90deg, var(--red), var(--blue)); transform:skewX(-25deg); }
 
   /* ---- settings panel ---- */
-  #panel { position:fixed; inset:0; z-index:10; background:rgba(243,238,234,0.97); overflow:auto; padding:16px 18px; display:none; }
-  #panel.open { display:block; }
+  #panel { position:fixed; inset:0; z-index:10; background:rgba(11,11,13,0.97); overflow:auto; padding:16px 18px; display:none; }
+  #panel.open { display:block; animation:pageIn .35s cubic-bezier(.2,.9,.3,1) both; }
   body.wco #panel { padding-top:calc(env(titlebar-area-height, 33px) + 10px); }
-  #panel h2 { margin:0 0 10px; font-weight:600; font-size:24px; color:#5B8399; }
-  #panel label.opt { display:block; margin:8px 0; padding:8px 10px; background:#F4E9E0; border:2px solid #A49FB0; border-radius:8px; cursor:pointer; }
-  #panel label.opt b { color:#3F6B82; }
+  #panel h2 { margin:0 0 10px; font-size:22px; color:var(--white); }
+  #panel h3 { margin:16px 0 4px; font-family:"Anton","Impact",sans-serif; font-weight:400; letter-spacing:1px; font-size:16px; color:var(--white); text-transform:uppercase; }
+  #panel label.opt { display:block; margin:8px 0; padding:8px 10px; background:var(--panel2); border:2px solid var(--line); cursor:pointer; }
+  #panel label.opt:has(input:checked) { border-color:var(--red); }
+  #panel label.opt b { color:var(--white); }
   #panel .box2 { margin:8px 0 0 4px; }
   #panel ol { margin:6px 0 8px; padding-left:20px; line-height:1.5; }
   #panel input[type=text] { width:100%; box-sizing:border-box; font:inherit; padding:6px 8px; margin:3px 0 8px;
-                            border:2px solid #A49FB0; border-radius:6px; background:#fff; color:#4A4A55; }
-  #panelMsg { margin:8px 0; color:#B4232A; min-height:1.2em; }
-  a { color:#3F6B82; }
+                            border:2px solid var(--line); background:#000; color:var(--white); }
+  #panel .note { color:var(--mute); font-size:12px; margin:-4px 0 8px; }
+  #panelMsg { margin:8px 0; color:#FF6B70; min-height:1.2em; }
+  a { color:#6EA8FF; }
 
-  @media (prefers-reduced-motion: reduce) { .spin,.spinR,.twinkle,.float,.glow,.glowP,.pop,.now { animation:none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body>
 
 <div class="dragbar serif" id="clock2"></div>
+<div id="swipe" aria-hidden="true"></div>
 
 <div class="tabsRow">
   <nav class="tabs" aria-label="Pages">
@@ -230,78 +329,12 @@
 
 <!-- ===================== PAGE 2: PROGRESS ===================== -->
 <div id="pageProgress" hidden>
-  <!-- Painted sky (my own painting) -->
-  <svg class="sky" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="skyG" x1="0" y1="0" x2="0.3" y2="1">
-        <stop offset="0"    stop-color="#8E95BE"/>
-        <stop offset="0.25" stop-color="#B4A6CC"/>
-        <stop offset="0.48" stop-color="#EFC0CC"/>
-        <stop offset="0.70" stop-color="#C3DCF0"/>
-        <stop offset="0.88" stop-color="#9AD8D6"/>
-        <stop offset="1"    stop-color="#6FC7C4"/>
-      </linearGradient>
-      <filter id="paint" x="-30%" y="-30%" width="160%" height="160%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="4" seed="11" result="n"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/>
-        <feDisplacementMap in="b" in2="n" scale="55" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-      <filter id="dapple" x="-20%" y="-40%" width="140%" height="180%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" seed="4" result="n"/>
-        <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b"/>
-        <feDisplacementMap in="b" in2="n" scale="22" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-    <rect width="400" height="800" fill="url(#skyG)"/>
-    <g filter="url(#paint)">
-      <ellipse cx="60"  cy="70"  rx="110" ry="40" fill="#6F78A8" opacity="0.55"/>
-      <ellipse cx="320" cy="60"  rx="100" ry="36" fill="#A99BC8" opacity="0.6"/>
-      <ellipse cx="300" cy="150" rx="120" ry="50" fill="#F6C9D2" opacity="0.85"/>
-      <ellipse cx="90"  cy="200" rx="110" ry="46" fill="#C98FA8" opacity="0.45"/>
-      <ellipse cx="220" cy="250" rx="130" ry="50" fill="#FBE1DE" opacity="0.9"/>
-      <ellipse cx="350" cy="300" rx="90"  ry="55" fill="#7E9FD8" opacity="0.55"/>
-      <ellipse cx="70"  cy="340" rx="110" ry="50" fill="#F4B7C5" opacity="0.85"/>
-      <ellipse cx="250" cy="390" rx="120" ry="44" fill="#FFF4EF" opacity="0.85"/>
-      <ellipse cx="60"  cy="460" rx="90"  ry="40" fill="#9B8FCB" opacity="0.5"/>
-      <ellipse cx="330" cy="470" rx="110" ry="44" fill="#F7C4CE" opacity="0.8"/>
-      <ellipse cx="170" cy="540" rx="140" ry="42" fill="#FFFFFF" opacity="0.7"/>
-      <ellipse cx="320" cy="600" rx="110" ry="40" fill="#BFE6EE" opacity="0.9"/>
-      <ellipse cx="70"  cy="630" rx="110" ry="38" fill="#8FD4DA" opacity="0.8"/>
-    </g>
-    <g stroke="#FFFFFF" stroke-linecap="round" opacity="0.6">
-      <line x1="40"  y1="110" x2="120" y2="80"  stroke-width="0.8"/>
-      <line x1="250" y1="40"  x2="340" y2="12"  stroke-width="0.8"/>
-      <line x1="180" y1="300" x2="290" y2="260" stroke-width="0.7"/>
-      <line x1="20"  y1="520" x2="110" y2="488" stroke-width="0.7"/>
-      <line x1="260" y1="660" x2="380" y2="616" stroke-width="0.8"/>
-    </g>
-    <g fill="#FFFFFF" opacity="0.85">
-      <path d="M120,80 Q120,88 128,88 Q120,88 120,96 Q120,88 112,88 Q120,88 120,80Z"/>
-      <path d="M340,12 Q340,18 346,18 Q340,18 340,24 Q340,18 334,18 Q340,18 340,12Z"/>
-      <path d="M290,260 Q290,266 296,266 Q290,266 290,272 Q290,266 284,266 Q290,266 290,260Z"/>
-      <path d="M60,420 Q60,425 65,425 Q60,425 60,430 Q60,425 55,425 Q60,425 60,420Z"/>
-    </g>
-    <g fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.7">
-      <path d="M300,215 L345,200 L318,222 Z M318,222 L322,232 L326,214"/>
-      <path d="M70,575 L108,566 L86,584 Z M86,584 L89,592 L92,578"/>
-      <path d="M345,200 C365,200 375,215 368,228" stroke-dasharray="3 4"/>
-    </g>
-    <g filter="url(#dapple)" opacity="0.9">
-      <rect x="-20" y="730" width="440" height="90" fill="#6FBFB0"/>
-      <circle cx="20"  cy="745" r="11" fill="#F6A04D"/><circle cx="60"  cy="758" r="10" fill="#F7D35C"/>
-      <circle cx="100" cy="742" r="9"  fill="#F28CA6"/><circle cx="140" cy="762" r="12" fill="#F6A04D"/>
-      <circle cx="180" cy="746" r="9"  fill="#FBE08A"/><circle cx="220" cy="764" r="11" fill="#E9718F"/>
-      <circle cx="260" cy="748" r="10" fill="#F6A04D"/><circle cx="300" cy="766" r="10" fill="#F7D35C"/>
-      <circle cx="340" cy="750" r="11" fill="#8A7CCB"/><circle cx="380" cy="762" r="10" fill="#F28CA6"/>
-      <circle cx="40"  cy="785" r="12" fill="#E9718F"/><circle cx="120" cy="790" r="11" fill="#6C8FD6"/>
-      <circle cx="200" cy="788" r="12" fill="#F7D35C"/><circle cx="280" cy="792" r="11" fill="#F28CA6"/>
-      <circle cx="360" cy="790" r="12" fill="#F6A04D"/>
-    </g>
-  </svg>
+  <!-- Red sunburst background (made with CSS, see .sky) -->
+  <div class="sky" aria-hidden="true"></div>
 
   <main>
     <header>
-      <h1 class="serif">This Week</h1>
+      <h1 class="serif" id="weekTitle">This Week</h1>
       <div class="weekRange serif" id="weekRange"></div>
     </header>
 
@@ -312,17 +345,17 @@
       <svg id="flightSvg" viewBox="0 0 400 170" aria-hidden="true">
         <path id="route" d="M24,150 C110,150 150,98 214,90 S318,60 352,40" fill="none"/>
         <use href="#route" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="3 7" opacity="0.65"/>
-        <path id="trail" d="M24,150 C110,150 150,98 214,90 S318,60 352,40" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="24" cy="150" r="5" fill="#FFFFFF"/>
+        <path id="trail" d="M24,150 C110,150 150,98 214,90 S318,60 352,40" fill="none" stroke="#E5141B" stroke-width="5" stroke-linecap="square"/>
+        <circle cx="24" cy="150" r="6" fill="#E5141B" stroke="#FFFFFF" stroke-width="2"/>
         <g transform="translate(366,32)">
           <path class="twinkle" d="M0,-14 Q0,0 14,0 Q0,0 0,14 Q0,0 -14,0 Q0,0 0,-14Z" fill="#FFFFFF"/>
         </g>
         <g id="plane">
           <g id="planeScale">
             <polygon points="-28,-6 30,-14 -6,16" fill="#FFFFFF"/>
-            <polygon points="-28,-6 -10,4 30,-14" fill="#F4EEF6"/>
-            <polygon points="30,-14 -6,16 -10,4" fill="#D9CFE6"/>
-            <polygon points="-10,4 -6,16 -14,10" fill="#B3A8CE"/>
+            <polygon points="-28,-6 -10,4 30,-14" fill="#E9E9EE"/>
+            <polygon points="30,-14 -6,16 -10,4" fill="#2D7FF9"/>
+            <polygon points="-10,4 -6,16 -14,10" fill="#E5141B"/>
           </g>
         </g>
       </svg>
@@ -367,7 +400,7 @@
     <b>Type it here</b><br>Click any box and type. It is saved on this computer only.</label>
 
   <label class="opt"><input type="radio" name="mode" value="sheet">
-    <b>My own Google Sheet</b><br>The widget reads your sheet every 5 minutes. It never changes the sheet.</label>
+    <b>My own Google Sheet</b><br>The widget reads your sheet every 5 minutes. Add a save link below and you can also edit it right here.</label>
 
   <div class="box2" id="sheetBox">
     <ol>
@@ -379,6 +412,11 @@
     <input type="text" id="sheetLink" placeholder="https://docs.google.com/spreadsheets/d/...">
     Tab name
     <input type="text" id="sheetTab" placeholder="Schedule">
+
+    <h3>Edit from the widget (optional)</h3>
+    Save link
+    <input type="text" id="saveUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <div class="note">The "Web app URL" of your Schedule Saver script. Leave empty to keep the widget read-only. Keep this link private: anyone who has it can change your schedule.</div>
   </div>
 
   <div id="panelMsg"></div>
@@ -396,15 +434,22 @@ const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sun
 // Time rows used when typing in the widget (the Google Sheet mode uses the times in the sheet)
 const DEFAULT_SLOTS = ['05:00','06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00',
                        '14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
-// Colours for each label (not case sensitive). Any other label gets OTHER_COLOR.
-const COLORS = { 'office':'#C9E0E0', 'work':'#C9E0E0', 'commute':'#DDD9E3', 'class':'#5B8399', 'prep':'#F6D5C3',
-                 'wake up':'#FBF3EC', 'rest':'#D5E6DA', 'free':'#F8ECC9' };
-const OTHER_COLOR = '#E9E0EC';
-const EMPTY_COLOR = '#F4E9E0';
+// Colours for each label (not case sensitive): [box colour, text colour].
+// Any other label gets OTHER_COLOR. Empty label boxes stay dark.
+const COLORS = { 'office':  ['#2D7FF9', '#FFFFFF'],   // STAGG blue
+                 'work':    ['#2D7FF9', '#FFFFFF'],
+                 'class':   ['#F5F5F7', '#E5141B'],   // white card, red letters
+                 'commute': ['#3A3A42', '#F5F5F7'],
+                 'prep':    ['#FFC531', '#0B0B0D'],   // yellow
+                 'wake up': ['#F5F5F7', '#0B0B0D'],
+                 'rest':    ['#24324D', '#9CC2FF'],   // navy
+                 'free':    ['#8FB8FF', '#0B0B0D'] }; // light blue
+const OTHER_COLOR = ['#5A2A86', '#FFFFFF'];           // purple
+const EMPTY_COLOR = ['', ''];
 // Size of the window the first time the app opens (you can resize it freely afterwards)
 const FIRST_WIDTH = 400, FIRST_HEIGHT = 760;
 // Colour behind the minimize / close buttons on each page
-const BAR_COLOR_SCHEDULE = '#E2DBDD', BAR_COLOR_PROGRESS = '#AD9FC9';
+const BAR_COLOR_SCHEDULE = '#0B0B0D', BAR_COLOR_PROGRESS = '#0B0B0D';
 
 // ===== SAVING ON THIS COMPUTER =====
 const store = {
@@ -415,7 +460,7 @@ const store = {
 function blank(slots) { return { slots: slots.slice(), cells: slots.map(() => DAYS.map(() => ({ label:'', task:'' }))) }; }
 function todayIndex() { return (new Date().getDay() + 6) % 7; }   // Monday = 0
 
-let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule' }, store.get('settings', {}));
+let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule', saveUrl:'' }, store.get('settings', {}));
 let guest = store.get('guest', null) || blank(DEFAULT_SLOTS);     // what you typed in the widget
 let sheet = store.get('sheetCache', null);                        // last copy read from the Google Sheet
 let viewDay = todayIndex();
@@ -429,8 +474,39 @@ function current() {
 }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function colorFor(label) { const k = label.trim().toLowerCase(); return k ? (COLORS[k] || OTHER_COLOR) : EMPTY_COLOR; }
-function textFor(label)  { return label.trim().toLowerCase() === 'class' ? '#fff' : '#4A4A55'; }
+function pair(label)     { const k = label.trim().toLowerCase(); return k ? (COLORS[k] || OTHER_COLOR) : EMPTY_COLOR; }
+function colorFor(label) { return pair(label)[0]; }
+function textFor(label)  { return pair(label)[1]; }
+function paintLabel(td, label) { td.style.backgroundColor = colorFor(label); td.style.color = textFor(label); }
+
+// Can you type in the boxes right now?
+//  - "Type it here" mode: always
+//  - Google Sheet mode: only when a save link is set (and the sheet has been read once)
+function canEdit() {
+  if (settings.mode === 'guest') return true;
+  return !!(settings.saveUrl && sheet);
+}
+
+// Ransom-note title: every letter gets its own cut-out look and tilt.
+// The look comes from the letter and its position, so the same word always looks the same.
+const LOOKS = ['a', 'b', 'c', 'a', 'd', 'b', 'e', 'a', 'c', 'b'];
+function ransom(text) {
+  let i = 0;
+  return '<span class="ransom" aria-label="' + esc(text) + '">' + [...text].map((ch, n) => {
+    if (ch === ' ') return '<span class="sp"></span>';
+    const h = (ch.charCodeAt(0) * 7 + n * 13) % 97;
+    const look = LOOKS[h % LOOKS.length];
+    const r = ((h % 11) - 5) * 1.6;                 // tilt -8..8 degrees
+    const y = ((h % 5) - 2);                        // up/down -2..2 px
+    return '<span class="rl ' + look + '" aria-hidden="true" style="--i:' + (i++) + ';--r:' + r.toFixed(1) + 'deg;--y:' + y + 'px">' + esc(ch.toUpperCase()) + '</span>';
+  }).join('') + '</span>';
+}
+const shownTitles = {};
+function setTitle(id, text) {                       // only redraws (and re-animates) when the words change
+  if (shownTitles[id] === text) return;
+  shownTitles[id] = text;
+  document.getElementById(id).innerHTML = ransom(text);
+}
 
 // Which day column and time row is "now"
 function currentPos(slots) {
@@ -447,9 +523,10 @@ function currentPos(slots) {
 }
 
 // Build the table (called when the data or the view changes)
-function draw() {
+// animate = true makes the rows slide in (used when you change day or view, not on refreshes)
+function draw(animate) {
   const sch = current();
-  const editable = settings.mode === 'guest';
+  const editable = canEdit();
   const days = settings.view === 'week' ? DAYS.map((_, i) => i) : [viewDay];
 
   let html = '<colgroup><col class="c-time">';
@@ -460,10 +537,10 @@ function draw() {
   html += '</tr>';
 
   sch.slots.forEach((h, r) => {
-    html += '<tr><td class="time">' + esc(h) + '</td>';
+    html += '<tr style="--i:' + (r + 1) + '"><td class="time">' + esc(h) + '</td>';
     days.forEach(d => {
       const c = sch.cells[r][d];
-      const st = 'background:' + colorFor(c.label) + ';color:' + textFor(c.label);
+      const st = 'background-color:' + colorFor(c.label) + ';color:' + textFor(c.label);
       const at = ' data-r="' + r + '" data-d="' + d + '"';
       if (editable) {
         html += '<td class="label"' + at + ' style="' + st + '"><input list="labels" data-f="label" aria-label="Label, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.label) + '"></td>';
@@ -479,8 +556,12 @@ function draw() {
   const grid = document.getElementById('grid');
   grid.className = settings.view;
   grid.innerHTML = html;
+  if (animate) {                                    // restart the slide-in
+    void grid.offsetWidth; grid.classList.add('enter');
+    clearTimeout(draw.t); draw.t = setTimeout(() => grid.classList.remove('enter'), 1200);
+  }
 
-  document.getElementById('title').textContent = settings.view === 'week' ? 'Weekly Schedule' : DAYS[viewDay];
+  setTitle('title', settings.view === 'week' ? 'Weekly Schedule' : DAYS[viewDay]);
   document.getElementById('dayNav').style.display = settings.view === 'week' ? 'none' : '';
   document.getElementById('vDay').className  = settings.view === 'day'  ? 'on' : '';
   document.getElementById('vWeek').className = settings.view === 'week' ? 'on' : '';
@@ -515,29 +596,141 @@ function tick() {
   markNow();
 }
 
+// The line at the bottom. saveNote (if set) is a short message about the last edit.
+let saveNote = null;    // { text, kind: 'ok' | 'bad' | '' }
 function showStatus() {
-  document.getElementById('status').textContent = settings.mode === 'guest'
-    ? 'Click any box to type. Saved on this computer.'
-    : (sheetNote || 'Reading your Google Sheet...');
+  const el = document.getElementById('status');
+  let html;
+  if (settings.mode === 'guest') html = 'Click any box to type. Saved on this computer.';
+  else {
+    html = esc(sheetNote || 'Reading your Google Sheet...');
+    if (sheet) html += settings.saveUrl ? ' &middot; click a box to edit' : ' &middot; read only (add a save link in &#9881; to edit)';
+  }
+  if (saveNote) html = '<b>' + esc(saveNote.text) + '</b> &middot; ' + html;
+  el.innerHTML = html;
+  el.className = saveNote ? saveNote.kind : '';
+}
+function flashNote(text, kind, ms) {
+  saveNote = { text, kind }; showStatus();
+  clearTimeout(flashNote.t);
+  if (ms) flashNote.t = setTimeout(() => { saveNote = null; showStatus(); }, ms);
 }
 
 // ===== TYPING IN THE WIDGET =====
-document.getElementById('grid').addEventListener('input', e => {
+const grid = document.getElementById('grid');
+function gridFocused() { return grid.contains(document.activeElement) && document.activeElement.tagName === 'INPUT'; }
+
+// While you type: "Type it here" mode saves every key; Google Sheet mode only recolours the label
+grid.addEventListener('input', e => {
   const inp = e.target, td = inp.closest('td');
-  if (settings.mode !== 'guest' || !td || !inp.dataset.f) return;
+  if (!td || !inp.dataset.f) return;
+  if (inp.dataset.f === 'label') paintLabel(td, inp.value);
+  if (settings.mode !== 'guest') return;
   const cell = guest.cells[Number(td.dataset.r)][Number(td.dataset.d)];
   cell[inp.dataset.f] = inp.value;
-  if (inp.dataset.f === 'label') { td.style.background = colorFor(inp.value); td.style.color = textFor(inp.value); }
   store.set('guest', guest);
   if (inp.dataset.f === 'task') { renderProgress(false); markDone(); }
 });
+
+// Google Sheet mode: the edit is sent when you press Enter, Tab or click somewhere else
+grid.addEventListener('change', e => {
+  const inp = e.target, td = inp.closest('td');
+  if (settings.mode !== 'sheet' || !td || !inp.dataset.f) return;
+  saveToSheet(Number(td.dataset.r), Number(td.dataset.d), inp.dataset.f, inp.value.trim());
+});
+
+// Enter = done (saves).  Esc = undo what you typed in this box.
+grid.addEventListener('keydown', e => {
+  const inp = e.target;
+  if (inp.tagName !== 'INPUT') return;
+  if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+  if (e.key === 'Escape') {
+    if (inp.dataset.orig != null && inp.value !== inp.dataset.orig) {
+      inp.value = inp.dataset.orig;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));   // recolour / re-save the old text
+    }
+    inp.blur();
+  }
+});
+// Remember what was in the box when you clicked it (for Esc)
+grid.addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') e.target.dataset.orig = e.target.value; });
+
+// If the sheet refreshed while you were typing, redraw once you leave the box
+let redrawWaiting = false;
+grid.addEventListener('focusout', () => setTimeout(() => {
+  if (redrawWaiting && !gridFocused()) { redrawWaiting = false; draw(); }
+}, 0));
+
 // Clicking anywhere in a box (not only on the text) starts typing in it
-document.getElementById('grid').addEventListener('mousedown', e => {
+grid.addEventListener('mousedown', e => {
   const td = e.target.closest('td'); const inp = td && td.querySelector('input');
   if (inp && e.target !== inp) { e.preventDefault(); inp.focus(); }
 });
 
-// ===== READING A GOOGLE SHEET (read only) =====
+// ===== SAVING AN EDIT INTO THE GOOGLE SHEET =====
+// Edits that were sent but may not show up in the sheet's public copy yet (Google can take a minute).
+// key "15:00|6|task" -> { value, at }
+let pending = store.get('pending', {});
+const PENDING_KEEP = 3 * 60 * 1000;          // trust our own edit for 3 minutes
+
+function findTd(r, d, f) { return grid.querySelector('td.' + f + '[data-r="' + r + '"][data-d="' + d + '"]'); }
+function setCellClass(r, d, f, cls) {
+  const td = findTd(r, d, f); if (!td) return;
+  td.classList.remove('saving', 'saved', 'failed');
+  if (cls) { void td.offsetWidth; td.classList.add(cls); }
+}
+
+function saveToSheet(r, d, f, value) {
+  if (!sheet || !settings.saveUrl) return;
+  const time = sheet.slots[r], old = sheet.cells[r][d][f];
+  if (value === old) return;
+  const key = time + '|' + d + '|' + f;
+
+  // show it straight away (no waiting)
+  sheet.cells[r][d][f] = value; store.set('sheetCache', sheet);
+  pending[key] = { value, at: Date.now() }; store.set('pending', pending);
+  setCellClass(r, d, f, 'saving');
+  flashNote('Saving...', '');
+  if (f === 'task') { renderProgress(false); markDone(); }
+
+  fetch(settings.saveUrl, {
+    method: 'POST',
+    body: JSON.stringify({ tab: settings.sheetTab || 'Schedule', time, day: d, field: f, value })
+  })
+    .then(res => res.json())
+    .then(res => {
+      if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'The sheet said no.');
+      setCellClass(r, d, f, 'saved');
+      flashNote('Saved ✓', 'ok', 2500);
+    })
+    .catch(err => {
+      // put the old text back so the widget matches the sheet
+      if (sheet.slots[r] === time) sheet.cells[r][d][f] = old;
+      delete pending[key]; store.set('pending', pending); store.set('sheetCache', sheet);
+      const td = findTd(r, d, f), inp = td && td.querySelector('input');
+      if (inp && document.activeElement !== inp) { inp.value = old; if (f === 'label') paintLabel(td, old); }
+      setCellClass(r, d, f, 'failed');
+      const msg = String(err && err.message || err);
+      flashNote('Not saved: ' + (/fetch|network|json/i.test(msg) ? 'check the internet and the save link' : msg), 'bad', 8000);
+      if (f === 'task') { renderProgress(false); markDone(); }
+    });
+}
+
+// After reading the sheet: keep our own recent edits on top until the sheet shows them too
+function applyPending(data) {
+  const now = Date.now();
+  Object.keys(pending).forEach(key => {
+    const p = pending[key], [time, d, f] = key.split('|');
+    const r = data.slots.indexOf(time);
+    if (now - p.at > PENDING_KEEP || r < 0) { delete pending[key]; return; }
+    const cell = data.cells[r][Number(d)];
+    if (cell[f] === p.value) delete pending[key];      // the sheet caught up
+    else cell[f] = p.value;
+  });
+  store.set('pending', pending);
+}
+
+// ===== READING THE GOOGLE SHEET =====
 function cellText(c) { return c ? String(c.f != null ? c.f : (c.v != null ? c.v : '')).trim() : ''; }
 
 function cellTime(c) {
@@ -587,8 +780,12 @@ function loadSheet() {
     if (!resp || resp.status !== 'ok' || !resp.table) { finish(false); return; }
     const parsed = parseTable(resp.table);
     if (!parsed) { finish(false, 'layout'); return; }
+    const first = !sheet;
+    applyPending(parsed);
     sheet = parsed; store.set('sheetCache', sheet);
-    finish(true); draw();
+    finish(true);
+    if (gridFocused()) redrawWaiting = true;      // don't kick you out of the box you're typing in
+    else draw(first);
   };
   s.onerror = () => finish(false);
   s.onload  = () => finish(false);               // loaded but our function was never called
@@ -600,10 +797,10 @@ function loadSheet() {
 }
 
 // ===== BUTTONS =====
-function setView(v) { settings.view = v; store.set('settings', settings); draw(); }
+function setView(v) { settings.view = v; store.set('settings', settings); draw(true); }
 document.getElementById('vDay').onclick  = () => setView('day');
 document.getElementById('vWeek').onclick = () => setView('week');
-function goDay(d) { viewDay = (d + 7) % 7; followToday = viewDay === todayIndex(); draw(); }
+function goDay(d) { viewDay = (d + 7) % 7; followToday = viewDay === todayIndex(); draw(true); }
 document.getElementById('prev').onclick  = () => goDay(viewDay - 1);
 document.getElementById('next').onclick  = () => goDay(viewDay + 1);
 document.getElementById('today').onclick = () => goDay(todayIndex());
@@ -619,6 +816,7 @@ document.getElementById('gear').onclick = () => {
   panel.querySelector('input[name=mode][value=' + settings.mode + ']').checked = true;
   document.getElementById('sheetLink').value = settings.sheetId ? 'https://docs.google.com/spreadsheets/d/' + settings.sheetId + '/edit' : '';
   document.getElementById('sheetTab').value = settings.sheetTab || 'Schedule';
+  document.getElementById('saveUrl').value = settings.saveUrl || '';
   const tpl = sheetIdFrom(TEMPLATE_LINK);
   document.getElementById('tplStep').style.display = tpl ? '' : 'none';
   if (tpl) document.getElementById('tplLink').href = 'https://docs.google.com/spreadsheets/d/' + tpl + '/copy';
@@ -636,12 +834,18 @@ document.getElementById('save').onclick = () => {
     if (id !== settings.sheetId) { sheet = null; store.set('sheetCache', null); }
     settings.sheetId = id;
     settings.sheetTab = document.getElementById('sheetTab').value.trim() || 'Schedule';
+    const url = document.getElementById('saveUrl').value.trim();
+    if (url && !/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)) {
+      document.getElementById('panelMsg').textContent = 'The save link should start with https://script.google.com/macros/s/ and end with /exec. Copy the "Web app URL" from your Schedule Saver deployment.';
+      return;
+    }
+    settings.saveUrl = url;
     sheetNote = '';
   }
   settings.mode = mode;
   store.set('settings', settings);
   panel.classList.remove('open');
-  draw(); loadSheet();
+  draw(true); loadSheet();
 };
 
 
@@ -968,11 +1172,21 @@ function drawTop(st) {
 }
 
 // ----- Switching between the two pages -----
-function showPage(page) {
+function showPage(page, first) {
+  const changed = settings.page !== page;
   settings.page = page; store.set('settings', settings);
   const prog = page === 'progress';
   document.getElementById('pageSchedule').hidden = prog;
   document.getElementById('pageProgress').hidden = !prog;
+  if (prog) setTitle('weekTitle', 'This Week');
+  // Persona-style switch: a red slash wipes across and the page cuts in behind it
+  if (changed || first) {
+    const el = document.getElementById(prog ? 'pageProgress' : 'pageSchedule');
+    el.classList.remove('pageIn'); void el.offsetWidth; el.classList.add('pageIn');
+    clearTimeout(showPage.t); showPage.t = setTimeout(() => el.classList.remove('pageIn'), 1100);
+    if (!first) { const sw = document.getElementById('swipe'); sw.classList.remove('go'); void sw.offsetWidth; sw.classList.add('go'); }
+    if (!prog && !first) draw(true);
+  }
   document.getElementById('tabSchedule').className = prog ? '' : 'on';
   document.getElementById('tabProgress').className = prog ? 'on' : '';
   document.body.classList.toggle('pg-progress', prog);
@@ -1007,8 +1221,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 // ===== START =====
 lastWeek = weekId();
-showPage(settings.page === 'progress' ? 'progress' : 'schedule');
-draw(); tick(); loadSheet();
+showPage(settings.page === 'progress' ? 'progress' : 'schedule', true);
+draw(true); tick(); loadSheet();
 setInterval(tick, 30 * 1000);                // move the red box every 30 seconds
 setInterval(loadSheet, 5 * 60 * 1000);       // re-read the Google Sheet every 5 minutes
 </script>
