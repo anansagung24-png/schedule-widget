@@ -1500,11 +1500,14 @@ function hoursDone() {
 function hoursPlanned() { let n = 0; current().cells.forEach(row => row.forEach(c => { if ((c.task || '').trim()) n++; })); return n; }
 // Small red tick on every box whose task is ticked this week; line through the boxes you crossed out
 function markDone() {
-  const set = tickedSet(), o = weekStruck(), slots = current().slots;
+  const sch = current(), set = tickedSet(), o = weekStruck(), slots = sch.slots;
   document.querySelectorAll('#grid td.task').forEach(td => {
-    const inp = td.querySelector('input'), t = inp ? inp.value : td.textContent, has = t.trim() !== '';
+    const r = Number(td.dataset.r), d = Number(td.dataset.d), inp = td.querySelector('input');
+    // read-only boxes: take the task from the schedule itself, not the box's text
+    // (the box's text also contains the little ✎ button, so it never matched)
+    const t = inp ? inp.value : String((sch.cells[r] && sch.cells[r][d] && sch.cells[r][d].task) || ''), has = t.trim() !== '';
     td.classList.toggle('done', has && set.has(normKey(t)));
-    td.classList.toggle('struck', has && o[slotKey(slots[Number(td.dataset.r)], td.dataset.d)] === normKey(t));
+    td.classList.toggle('struck', has && o[slotKey(slots[r], d)] === normKey(t));
   });
 }
 
