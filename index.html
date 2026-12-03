@@ -141,10 +141,32 @@
   td input { width:100%; height:100%; box-sizing:border-box; border:0; margin:0; padding:0; background:transparent;
              font:inherit; color:inherit; text-transform:inherit; letter-spacing:inherit; text-overflow:ellipsis; outline:none; caret-color:var(--red); }
   td.label input { text-align:center; }
-  td.task.done { background-color:#0F2547 !important; color:#9CC2FF; padding-left:22px; position:relative; }
-  td.task.done::before { content:"\2713"; position:absolute; left:7px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--blue); }
+  td.label, td.task { position:relative; }
+  /* task ticked on the Progress page this week: small red tick */
+  td.task.done { padding-left:20px; }
+  td.task.done::before { content:"\2713"; position:absolute; left:6px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--red); }
+  /* crossed out (double-click / double-tap the task): this hour is finished */
+  td.task.struck { background-color:#0E0E10 !important; color:#7A7A84; }
+  td.task.struck, td.task.struck input { text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:3px; }
+  td.task.struck input { color:#7A7A84; }
+  td.task.justStruck { animation:stamp .35s cubic-bezier(.2,1.8,.4,1); }
+  @keyframes stamp { 0% { transform:scale(1.25) rotate(-3deg); box-shadow:inset 0 0 0 3px var(--red); } 100% { transform:none; } }
+  /* box with an hour note: little folded corner */
+  td.label.hasNote::after { content:""; position:absolute; right:0; top:0; border-style:solid; border-width:0 9px 9px 0;
+                            border-color:transparent var(--white) transparent transparent; filter:drop-shadow(-1px 1px 0 var(--ink)); }
   td:focus-within { box-shadow:inset 0 0 0 2px var(--blue); }
   td.task:focus-within { background-color:#10203A !important; }
+
+  /* drag and drop */
+  #grid td { touch-action:manipulation; -webkit-touch-callout:none; }
+  body.dragging, body.dragging * { cursor:grabbing !important; user-select:none; -webkit-user-select:none; }
+  td.dragFrom { opacity:.3; }
+  td.dropTo { box-shadow:inset 0 0 0 3px var(--blue) !important; }
+  td.task.dropTo { background-color:#10203A !important; }
+  #ghost { position:fixed; z-index:60; left:0; top:0; pointer-events:none; display:flex; max-width:230px; font-weight:700;
+           transform:translate(-50%,-60%) rotate(-4deg); border:2px solid var(--white); box-shadow:5px 5px 0 var(--red); }
+  #ghost .gl { padding:3px 8px; font-size:11px; text-transform:uppercase; white-space:nowrap; }
+  #ghost .gt { padding:3px 10px; background:var(--ink); color:var(--white); min-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
   /* rows slide in, slanted, when you change day or view */
   #grid.enter td, #grid.enter th { animation:rowIn .38s cubic-bezier(.2,.9,.3,1.15) both; animation-delay:calc(var(--i, 0) * 22ms); }
@@ -173,7 +195,7 @@
   td.failed { box-shadow:inset 0 0 0 2px var(--red) !important; animation:shake .4s; }
   @keyframes shake { 25% { transform:translateX(-3px); } 50% { transform:translateX(3px); } 75% { transform:translateX(-2px); } }
 
-  #status { padding:6px 14px 10px; font-size:13px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #status { padding:6px 14px 10px; font-size:12px; line-height:1.35; color:var(--mute); }
   #status b { color:var(--white); }
   #status.ok b { color:#7FB2FF; }
   #status.bad b { color:#FF6B70; }
@@ -199,34 +221,42 @@
   #pageProgress header { text-align:center; margin-bottom:12px; }
   #pageProgress header h1 { flex:none; font-size:30px; overflow:visible; }
   .weekRange { color:var(--white); font-size:14px; font-weight:600; letter-spacing:.5px; margin-top:4px; }
-  .card { position:relative; background:var(--white); border:3px solid var(--ink); padding:12px 14px; margin-bottom:16px;
+  .card { position:relative; background:var(--white); border:3px solid var(--ink); padding:14px 14px 12px; margin:26px 0 18px;
           box-shadow:6px 6px 0 var(--red); transform:rotate(-0.6deg); }
   main .card:nth-of-type(even) { transform:rotate(0.6deg); box-shadow:-6px 6px 0 var(--blue); }
   .pageIn .card { animation:cardIn .5s cubic-bezier(.2,1.3,.4,1) both; }
   .pageIn .card:nth-of-type(2) { animation-delay:.08s; } .pageIn .card:nth-of-type(3) { animation-delay:.16s; } .pageIn .card:nth-of-type(4) { animation-delay:.24s; }
   @keyframes cardIn { from { opacity:0; transform:translateX(-40px) rotate(-6deg); } }
-  .card h2 { margin:0 0 10px; font-size:20px; color:var(--ink); display:inline-block; position:relative; }
-  .card h2::after { content:""; position:absolute; left:-4px; right:-10px; bottom:1px; height:7px; background:var(--red); z-index:-1; transform:skewX(-25deg); opacity:.9; }
+  /* card titles: black slanted tag with a red edge, sticking out over the top of the card */
+  .card h2 { display:inline-block; margin:0 0 10px; font-size:18px; letter-spacing:1.5px; color:#fff; background:var(--ink);
+             padding:4px 18px 3px 10px; clip-path:polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+             box-shadow:inset 0 -4px 0 var(--red); transform:rotate(-2.5deg); }
+  .card > h2:first-child, .cardHead h2 { margin-top:-32px; margin-left:-22px; }
+  .cardHead { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .card h2.sub { margin-top:4px; transform:rotate(1.5deg); background:var(--red); box-shadow:inset 0 -4px 0 var(--ink); }
   .muted { color:#6B6B75; font-size:12px; }
 
-  .flight { background:rgba(0,0,0,0.55); border-color:var(--white); color:var(--white); padding-bottom:4px; transform:rotate(0); box-shadow:6px 6px 0 var(--red); }
+  .flight { background:rgba(0,0,0,0.55); border-color:var(--white); color:var(--white); padding-bottom:4px; transform:rotate(0); box-shadow:6px 6px 0 var(--red); margin-top:8px; }
   #pct { font-size:50px; color:#fff; line-height:1; text-shadow:4px 4px 0 var(--red); }
   #count { color:var(--white); font-size:14px; font-weight:600; }
   #flightSvg { width:100%; height:auto; display:block; overflow:visible; }
 
-  .tiercard { text-align:center; overflow:hidden; }
-  #badgeWrap { height:176px; display:flex; align-items:center; justify-content:center; }
-  #tierName { line-height:1.1; }
-  #tierName.epic { letter-spacing:3px; background:linear-gradient(90deg,var(--red),#FF7A3D,#FFD23F,var(--blue),#8E7CC3,var(--red));
-                   background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:sheen 3s linear infinite; }
-  @keyframes sheen { to { background-position:200% 0; } }
-  #hint { margin:4px 0 4px; color:#4A4A55; font-weight:600; }
-  .toast { position:absolute; left:50%; top:14px; transform:translateX(-50%) rotate(-4deg); font-family:"Anton","Impact",sans-serif; font-size:22px;
-           letter-spacing:1px; color:#fff; background:var(--red); padding:3px 18px; opacity:0; pointer-events:none; white-space:nowrap;
-           clip-path:polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
-  .toast.show { animation:toast 1.6s ease-out; }
-  @keyframes toast { 0%{opacity:0; transform:translate(-50%,10px) rotate(-12deg) scale(.6);} 15%{opacity:1; transform:translate(-50%,0) rotate(-4deg) scale(1.1);}
-                     25%{transform:translate(-50%,0) rotate(-4deg) scale(1);} 75%{opacity:1;} 100%{opacity:0; transform:translate(-50%,-14px) rotate(-4deg);} }
+  /* tier card: black, with red rays turning slowly behind the badge */
+  .tiercard { text-align:center; overflow:hidden; color:var(--white); border-color:var(--white);
+              background:radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1.6px) 0 0 / 6px 6px, var(--ink); }
+  #badgeWrap { position:relative; height:186px; display:flex; align-items:center; justify-content:center; }
+  #badgeWrap::before { content:""; position:absolute; left:50%; top:50%; width:380px; height:380px;
+                       background:repeating-conic-gradient(rgba(229,20,27,0.8) 0 9deg, transparent 9deg 18deg);
+                       -webkit-mask:radial-gradient(circle, #000 0 18%, transparent 58%); mask:radial-gradient(circle, #000 0 18%, transparent 58%);
+                       animation:rays 30s linear infinite; }
+  #badgeWrap > * { position:relative; }
+  @keyframes rays { from { transform:translate(-50%,-50%) rotate(0); } to { transform:translate(-50%,-50%) rotate(360deg); } }
+  #tierName { line-height:1.1; min-height:36px; }
+  #tierName .ransom { font-size:inherit; }
+  #tierName.top .ransom { filter:drop-shadow(-3px 0 0 var(--blue)) drop-shadow(3px 0 0 var(--red)); animation:glitch 2.4s steps(1) infinite; }
+  @keyframes glitch { 0%,100% { transform:none; } 92% { transform:translate(-2px,1px) skewX(-6deg); } 95% { transform:translate(3px,-1px); } }
+  .notyet { color:#8C8C96; font-size:22px; }
+  #hint { margin:6px 0 4px; color:#C9C9D1; font-weight:600; }
   .pop { animation:pop 0.7s cubic-bezier(.2,1.7,.4,1); }
   @keyframes pop { 0%{transform:scale(0.4) rotate(-20deg);} 100%{transform:scale(1);} }
 
@@ -238,10 +268,51 @@
   @keyframes twinkle { 0%,100%{opacity:0.2; transform:scale(0.5);} 50%{opacity:1; transform:scale(1.2);} }
   .float   { animation:float 2.6s ease-in-out infinite; }
   @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-5px);} }
-  .glow    { animation:glow 2.2s ease-in-out infinite; }
-  @keyframes glow { 0%,100%{filter:drop-shadow(0 0 4px rgba(255,205,90,0.6));} 50%{filter:drop-shadow(0 0 14px rgba(255,205,90,1));} }
-  .glowP   { animation:glowP 2.2s ease-in-out infinite; }
-  @keyframes glowP { 0%,100%{filter:drop-shadow(0 0 6px rgba(190,150,255,0.7));} 50%{filter:drop-shadow(0 0 18px rgba(120,210,230,1));} }
+  .glowR   { animation:glowR 2.2s ease-in-out infinite; }
+  @keyframes glowR { 0%,100%{filter:drop-shadow(0 0 3px rgba(229,20,27,0.6));} 50%{filter:drop-shadow(0 0 12px rgba(229,20,27,1));} }
+  .glowG   { animation:glowG 2.2s ease-in-out infinite; }
+  @keyframes glowG { 0%,100%{filter:drop-shadow(0 0 4px rgba(255,210,63,0.6));} 50%{filter:drop-shadow(0 0 14px rgba(255,210,63,1));} }
+  .glowP   { animation:glowP 2s ease-in-out infinite; }
+  @keyframes glowP { 0%,100%{filter:drop-shadow(-3px 0 6px rgba(45,127,249,0.8)) drop-shadow(3px 0 6px rgba(229,20,27,0.8));}
+                     50%{filter:drop-shadow(-5px 0 14px rgba(45,127,249,1)) drop-shadow(5px 0 14px rgba(229,20,27,1));} }
+  .jitter  { animation:jitter 1.8s steps(1) infinite; }
+  @keyframes jitter { 0%,100% { transform:translate(-4px,3px); } 30% { transform:translate(-7px,1px); } 60% { transform:translate(-2px,5px); } 85% { transform:translate(-6px,4px); } }
+
+  /* ---- tier-up pop-up (shows on any page) ---- */
+  #tierPop { position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; overflow:hidden;
+             background:rgba(11,11,13,0.86); cursor:pointer; }
+  #tierPop .tpRays { position:absolute; left:50%; top:50%; width:240vmax; height:240vmax; transform:translate(-50%,-50%);
+                     background:repeating-conic-gradient(var(--red) 0 8deg, var(--redD) 8deg 16deg); animation:rays 18s linear infinite; }
+  #tierPop .tpSlash { position:absolute; left:-30%; right:-30%; top:50%; height:46%; background:var(--ink);
+                      border-top:8px solid var(--white); border-bottom:8px solid var(--white); transform:translateY(-50%) rotate(-11deg); }
+  #tierPop .tpBox { position:relative; text-align:center; }
+  #tpHead { font-size:30px; }
+  #tpName { font-size:34px; margin-top:4px; }
+  #tpBadge { height:190px; display:flex; align-items:center; justify-content:center; }
+  #tierPop .tpSub { color:var(--mute); font-size:12px; margin-top:8px; letter-spacing:1px; text-transform:uppercase; }
+  #tierPop.go .tpSlash { animation:tpSlash .45s cubic-bezier(.2,.9,.3,1.1) both; }
+  #tierPop.go .tpRays  { animation:tpFade .3s both, rays 18s linear infinite; }
+  #tierPop.go #tpBadge { animation:tpStamp .55s .2s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes tpSlash { from { transform:translate(-120%,-50%) rotate(-11deg); } to { transform:translateY(-50%) rotate(-11deg); } }
+  @keyframes tpFade  { from { opacity:0; } }
+  @keyframes tpStamp { from { opacity:0; transform:scale(2.6) rotate(-25deg); } to { opacity:1; transform:none; } }
+
+  /* ---- hour note pop-up ---- */
+  #noteBox { position:fixed; inset:0; z-index:65; display:flex; align-items:center; justify-content:center; padding:16px;
+             background:rgba(11,11,13,0.8); }
+  #noteBox .nb { width:100%; max-width:380px; background:var(--white); color:var(--ink); border:3px solid var(--ink);
+                 box-shadow:7px 7px 0 var(--red); transform:rotate(-1deg); padding:22px 14px 12px; position:relative;
+                 animation:cardIn .35s cubic-bezier(.2,1.3,.4,1) both; }
+  #noteBox h2 { position:absolute; top:-18px; left:-8px; margin:0; font-size:18px; letter-spacing:1.5px; color:#fff; background:var(--ink);
+                padding:4px 18px 3px 10px; clip-path:polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); box-shadow:inset 0 -4px 0 var(--red);
+                transform:rotate(-2.5deg); white-space:nowrap; max-width:90%; overflow:hidden; text-overflow:ellipsis; }
+  #noteTask { font-weight:700; font-size:15px; margin-bottom:6px; min-height:1em; }
+  #noteText { width:100%; box-sizing:border-box; min-height:150px; resize:vertical; font:inherit; font-size:15px; padding:8px;
+              border:2px solid var(--ink); background:#fff; color:var(--ink); outline:none; }
+  #noteText:focus { border-color:var(--blue); }
+  #noteBox .nbBtns { display:flex; gap:6px; justify-content:flex-end; margin-top:10px; }
+  #noteBox .nbBtns button { background:var(--ink); color:#fff; }
+  #noteBox .nbBtns button.on { background:var(--red); }
 
   .ptask { display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid #D9D9DE; cursor:pointer; font-size:15px; font-weight:600; position:relative; }
   .ptask:last-child { border-bottom:0; }
@@ -288,6 +359,18 @@
   #panel .note { color:var(--mute); font-size:12px; margin:-4px 0 8px; }
   #panelMsg { margin:8px 0; color:#FF6B70; min-height:1.2em; }
   a { color:#6EA8FF; }
+
+  /* ---- phones: smaller buttons so the whole top bar fits on the screen ---- */
+  @media (max-width: 430px) {
+    .bar { padding:6px 8px 8px; }
+    .bar .row, #dayNav { gap:4px; }
+    .bar button { padding:4px 9px; font-size:13px; }
+    #gear { padding:2px 9px; font-size:15px; }
+    h1 { font-size:26px; }
+    #clock { font-size:13px; padding:2px 7px; }
+    .scroll { padding:0 8px; }
+    #status { padding:5px 10px 8px; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -364,7 +447,6 @@
     </section>
 
     <section class="card tiercard" aria-live="polite">
-      <div class="toast" id="toast">Tier up!</div>
       <div id="badgeWrap"></div>
       <div id="tierName" class="serif"></div>
       <div id="hint"></div>
@@ -377,12 +459,12 @@
     </section>
 
     <section class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <h2 class="serif" style="margin:0">Last 8 weeks</h2>
+      <div class="cardHead">
+        <h2 class="serif">Last 8 weeks</h2>
         <span class="seg2"><button type="button" id="sNew">Newest</button><button type="button" id="sBest">Best</button></span>
       </div>
-      <div id="weeks" style="margin:8px 0 14px"></div>
-      <h2 class="serif">Top 10 done most</h2>
+      <div id="weeks" style="margin:4px 0 14px"></div>
+      <h2 class="serif sub">Top 10 done most</h2>
       <div class="muted" style="margin-bottom:4px">Over the last 8 weeks.</div>
       <div id="ranks"></div>
     </section>
@@ -426,6 +508,31 @@
   <button id="cancel">Cancel</button>
 </div>
 
+<!-- Tier-up pop-up (click anywhere to close) -->
+<div id="tierPop" hidden>
+  <div class="tpRays"></div>
+  <div class="tpSlash"></div>
+  <div class="tpBox">
+    <div id="tpHead" class="serif"></div>
+    <div id="tpBadge"></div>
+    <div id="tpName" class="serif"></div>
+    <div class="tpSub">tap to close</div>
+  </div>
+</div>
+
+<!-- Hour note (double-click / double-tap the coloured label box) -->
+<div id="noteBox" hidden>
+  <div class="nb" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
+    <h2 class="serif" id="noteTitle">Note</h2>
+    <div id="noteTask"></div>
+    <textarea id="noteText" placeholder="What will you do in this hour?"></textarea>
+    <div class="nbBtns">
+      <button type="button" id="noteClear">Delete note</button>
+      <button type="button" id="noteDone" class="on">Done</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ===== SETTINGS =====
 // Optional: link to a blank schedule sheet that people can copy.
@@ -433,9 +540,12 @@
 const TEMPLATE_LINK = '';
 
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-// Time rows used when typing in the widget (the Google Sheet mode uses the times in the sheet)
-const DEFAULT_SLOTS = ['05:00','06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00',
-                       '14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+// Time rows used when typing in the widget (the Google Sheet mode uses the times in the sheet).
+// The day runs 5 AM to 5 AM: the rows after midnight (00:00 - 04:00) belong to the day before.
+const DEFAULT_SLOTS = ['05:00','06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00',
+                       '17:00','18:00','19:00','20:00','21:00','22:00','23:00','00:00','01:00','02:00','03:00','04:00'];
+// How long (milliseconds) between two clicks / taps to count as a double-click
+const DOUBLE_MS = 450;
 // Colours for each label (not case sensitive): [box colour, text colour].
 // Any other label gets OTHER_COLOR. Empty label boxes stay dark.
 const COLORS = { 'office':  ['#2D7FF9', '#FFFFFF'],   // STAGG blue
@@ -460,7 +570,26 @@ const store = {
 };
 
 function blank(slots) { return { slots: slots.slice(), cells: slots.map(() => DAYS.map(() => ({ label:'', task:'' }))) }; }
-function todayIndex() { return (new Date().getDay() + 6) % 7; }   // Monday = 0
+function mins(t) { const p = String(t).split(':').map(Number); return p[0] * 60 + p[1]; }   // "13:30" -> 810
+
+// When the time rows go past midnight (05:00 ... 23:00, 00:00 ... 04:00) the day starts at the first row,
+// so 01:00 on Tuesday night still counts as Monday. Returns that start in minutes (0 = normal midnight).
+function dayStartMins() {
+  const s = current().slots.map(mins);
+  for (let i = 1; i < s.length; i++) if (s[i] < s[i - 1]) return s[0];
+  return 0;
+}
+function schedNow() { return new Date(Date.now() - dayStartMins() * 60000); }   // "now", moved back to the start of the day
+function todayIndex() { return (schedNow().getDay() + 6) % 7; }                  // Monday = 0
+
+// Adds any missing time rows to what you typed in the widget (nothing typed is removed)
+function fitSlots(data, slots) {
+  const have = new Map(data.slots.map((t, i) => [t, data.cells[i]]));
+  const all = slots.concat(data.slots.filter(t => !slots.includes(t)));
+  const start = mins(slots[0]), order = t => (mins(t) - start + 1440) % 1440;
+  all.sort((a, b) => order(a) - order(b));
+  return { slots: all, cells: all.map(t => have.get(t) || DAYS.map(() => ({ label:'', task:'' }))) };
+}
 
 let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule', saveUrl:'' }, store.get('settings', {}));
 // When the widget is opened from your Schedule Saver script, the script tells it which sheet
@@ -473,7 +602,8 @@ if (PRESET && PRESET.saveUrl && (!settings.saveUrl || settings.sheetId === PRESE
   settings.saveUrl = PRESET.saveUrl;
   store.set('settings', settings);
 }
-let guest = store.get('guest', null) || blank(DEFAULT_SLOTS);     // what you typed in the widget
+let guest = fitSlots(store.get('guest', null) || blank(DEFAULT_SLOTS), DEFAULT_SLOTS);   // what you typed in the widget
+store.set('guest', guest);
 let sheet = store.get('sheetCache', null);                        // last copy read from the Google Sheet
 let viewDay = todayIndex();
 let followToday = true;
@@ -522,14 +652,15 @@ function setTitle(id, text) {                       // only redraws (and re-anim
 
 // Which day column and time row is "now"
 function currentPos(slots) {
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
-  const starts = slots.map(h => { const p = h.split(':').map(Number); return p[0] * 60 + p[1]; });
+  const now = new Date(), shift = dayStartMins();
+  const rel = m => (m - shift + 1440) % 1440;              // minutes since the day started (5 AM when the rows go past midnight)
+  const nowM = rel(now.getHours() * 60 + now.getMinutes());
+  const starts = slots.map(h => rel(mins(h)));
   let slot = -1;
-  starts.forEach((s, i) => { if (mins >= s) slot = i; });
+  starts.forEach((s, i) => { if (nowM >= s) slot = i; });
   if (slot >= 0) {
     const end = slot + 1 < starts.length ? starts[slot + 1] : starts[slot] + 60;   // last row lasts one hour
-    if (mins >= end) slot = -1;
+    if (nowM >= end) slot = -1;
   }
   return { day: todayIndex(), slot };
 }
@@ -554,11 +685,12 @@ function draw(animate) {
       const c = sch.cells[r][d];
       const st = 'background-color:' + colorFor(c.label) + ';color:' + textFor(c.label);
       const at = ' data-r="' + r + '" data-d="' + d + '"';
+      const note = noteFor(h, d), nc = note ? ' hasNote' : '', nt = note ? ' title="' + esc(note) + '"' : '';
       if (editable) {
-        html += '<td class="label"' + at + ' style="' + st + '"><input list="labels" data-f="label" aria-label="Label, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.label) + '"></td>';
+        html += '<td class="label' + nc + '"' + at + nt + ' style="' + st + '"><input list="labels" data-f="label" aria-label="Label, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.label) + '"></td>';
         html += '<td class="task"' + at + '><input data-f="task" aria-label="Task, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.task) + '"></td>';
       } else {
-        html += '<td class="label"' + at + ' style="' + st + '" title="' + esc(c.label) + '">' + esc(c.label) + '</td>';
+        html += '<td class="label' + nc + '"' + at + ' style="' + st + '" title="' + esc(note || c.label) + '">' + esc(c.label) + '</td>';
         html += '<td class="task"' + at + ' title="' + esc(c.task) + '">' + esc(c.task) + '</td>';
       }
     });
@@ -601,7 +733,7 @@ function tick() {
   if (weekId() !== lastWeek) {                  // a new week started (Monday 00:00): fresh checklist
     lastWeek = weekId(); lastLevel = null; renderProgress(false);
   }
-  if (todayIndex() !== lastToday) {             // midnight passed
+  if (todayIndex() !== lastToday) {             // a new day started (5 AM when the rows go past midnight)
     lastToday = todayIndex();
     if (followToday) { viewDay = lastToday; draw(); return; }
   }
@@ -613,10 +745,12 @@ let saveNote = null;    // { text, kind: 'ok' | 'bad' | '' }
 function showStatus() {
   const el = document.getElementById('status');
   let html;
-  if (settings.mode === 'guest') html = 'Click any box to type. Saved on this computer.';
+  const tips = ' &middot; double-click a task = done &middot; double-click a label = note';
+  if (settings.mode === 'guest') html = 'Click a box to type &middot; hold and drag to move' + tips;
   else {
     html = esc(sheetNote || 'Reading your Google Sheet...');
-    if (sheet) html += settings.saveUrl ? ' &middot; click a box to edit' : ' &middot; read only (add a save link in &#9881; to edit)';
+    if (sheet) html += settings.saveUrl ? ' &middot; click to edit &middot; hold and drag to move' + tips
+                                        : tips + ' &middot; read only (add a save link in &#9881; to edit)';
   }
   if (saveNote) html = '<b>' + esc(saveNote.text) + '</b> &middot; ' + html;
   el.innerHTML = html;
@@ -673,11 +807,224 @@ grid.addEventListener('focusout', () => setTimeout(() => {
   if (redrawWaiting && !gridFocused()) { redrawWaiting = false; draw(); }
 }, 0));
 
-// Clicking anywhere in a box (not only on the text) starts typing in it
-grid.addEventListener('mousedown', e => {
-  const td = e.target.closest('td'); const inp = td && td.querySelector('input');
-  if (inp && e.target !== inp) { e.preventDefault(); inp.focus(); }
+// ===== CLICK, DOUBLE-CLICK AND DRAG =====
+//  - click / tap a box: type in it
+//  - double-click / double-tap a TASK box: cross it out (done) or bring it back
+//  - double-click / double-tap a LABEL box: open the note for that hour
+//  - mouse: press and drag a box.  phone: hold a box for a moment, then drag.  Drop it on another hour (or day in Week view).
+const schedScroll = document.querySelector('#pageSchedule .scroll');
+let press = null;        // the box you pressed: { td, r, d, f, x, y, id, touch, timer }
+let drag = null;         // while dragging: { r, d, ghost, target, x, y, raf }
+let lastTap = null;      // the last plain click: { r, d, f, t }
+let swallowTouch = 0;    // time of a tap we already handled, so the phone doesn't also open the keyboard
+
+function cellOf(el) { return el && el.closest ? el.closest('#grid td[data-r]') : null; }
+function cellsAt(r, d) { return grid.querySelectorAll('td[data-r="' + r + '"][data-d="' + d + '"]'); }
+function typingIn(td) { const inp = td.querySelector('input'); return !!inp && document.activeElement === inp; }
+
+grid.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || drag) return;
+  const td = cellOf(e.target); if (!td) return;
+  const r = Number(td.dataset.r), d = Number(td.dataset.d), f = td.classList.contains('task') ? 'task' : 'label';
+  const touch = e.pointerType === 'touch';
+  // second click on the same box, quickly: double-click
+  if (lastTap && lastTap.r === r && lastTap.d === d && lastTap.f === f && Date.now() - lastTap.t < DOUBLE_MS) {
+    lastTap = null; e.preventDefault();
+    if (touch) swallowTouch = Date.now();
+    const inp = td.querySelector('input');
+    if (inp && document.activeElement === inp) inp.blur();
+    if (f === 'task') toggleStrike(r, d); else openNote(r, d);
+    return;
+  }
+  if (typingIn(td)) return;                                // already typing here: clicks move the text cursor as usual
+  press = { td, r, d, f, x: e.clientX, y: e.clientY, id: e.pointerId, touch };
+  if (touch) press.timer = setTimeout(() => { if (press && canEdit()) startDrag(press.x, press.y); }, 380);   // hold = pick up
 });
+// mouse: don't select text or start typing on press (typing starts on release, or a drag starts)
+grid.addEventListener('mousedown', e => {
+  const td = cellOf(e.target);
+  if (td && !typingIn(td)) e.preventDefault();
+});
+window.addEventListener('pointermove', e => {
+  if (drag) { moveDrag(e.clientX, e.clientY); return; }
+  if (!press || e.pointerId !== press.id) return;
+  const dist = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+  if (press.touch) { if (dist > 10) cancelPress(); return; }   // finger moved before the hold: it's a scroll
+  if (dist > 6 && canEdit()) startDrag(e.clientX, e.clientY);
+});
+window.addEventListener('pointerup', e => {
+  if (drag) { endDrag(true); return; }
+  if (!press || e.pointerId !== press.id) return;
+  const p = press; cancelPress();
+  lastTap = { r: p.r, d: p.d, f: p.f, t: Date.now() };
+  const inp = p.td.querySelector('input');
+  if (inp && (!p.touch || e.target !== inp)) inp.focus();   // a plain click: start typing
+});
+window.addEventListener('pointercancel', () => { if (drag) endDrag(false); cancelPress(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && drag) endDrag(false); });
+// phone: stop the screen scrolling while dragging, and stop handled taps from opening the keyboard
+grid.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+grid.addEventListener('touchend', e => { if (Date.now() - swallowTouch < 1000) { swallowTouch = 0; e.preventDefault(); } }, { passive: false });
+grid.addEventListener('contextmenu', e => { if (drag || (press && press.touch)) e.preventDefault(); });
+
+function cancelPress() { if (press) clearTimeout(press.timer); press = null; }
+
+function startDrag(x, y) {
+  const p = press; cancelPress();
+  if (!p) return;
+  const c = current().cells[p.r][p.d];
+  if (!c.label && !c.task && !noteFor(current().slots[p.r], p.d)) return;     // empty box: nothing to move
+  if (grid.contains(document.activeElement)) document.activeElement.blur();
+  const ghost = document.createElement('div');
+  ghost.id = 'ghost';
+  ghost.innerHTML = (c.label ? '<span class="gl" style="background:' + (colorFor(c.label) || '#151518') + ';color:' + textFor(c.label) + '">' + esc(c.label) + '</span>' : '') +
+                    '<span class="gt">' + esc(c.task || '(empty)') + '</span>';
+  document.body.appendChild(ghost);
+  drag = { r: p.r, d: p.d, ghost, target: null, x, y, touch: p.touch };
+  if (p.touch) { swallowTouch = Date.now(); if (navigator.vibrate) navigator.vibrate(15); }
+  document.body.classList.add('dragging');
+  cellsAt(p.r, p.d).forEach(td => td.classList.add('dragFrom'));
+  moveDrag(x, y);
+  drag.raf = requestAnimationFrame(autoScroll);
+}
+function moveDrag(x, y) {
+  drag.x = x; drag.y = y;
+  drag.ghost.style.left = x + 'px'; drag.ghost.style.top = y + 'px';
+  const td = cellOf(document.elementFromPoint(x, y));
+  let t = td ? { r: Number(td.dataset.r), d: Number(td.dataset.d) } : null;
+  if (t && t.r === drag.r && t.d === drag.d) t = null;                       // over its own spot
+  if (t && drag.target && t.r === drag.target.r && t.d === drag.target.d) return;
+  grid.querySelectorAll('.dropTo').forEach(el => el.classList.remove('dropTo'));
+  drag.target = t;
+  if (t) cellsAt(t.r, t.d).forEach(el => el.classList.add('dropTo'));
+}
+// Near the edge of the table while dragging: scroll it
+function autoScroll() {
+  if (!drag) return;
+  const b = schedScroll.getBoundingClientRect(), edge = 40;
+  let dx = 0, dy = 0;
+  if (drag.y < b.top + edge) dy = -Math.ceil((b.top + edge - drag.y) / 4);
+  else if (drag.y > b.bottom - edge) dy = Math.ceil((drag.y - b.bottom + edge) / 4);
+  if (drag.x < b.left + edge) dx = -Math.ceil((b.left + edge - drag.x) / 4);
+  else if (drag.x > b.right - edge) dx = Math.ceil((drag.x - b.right + edge) / 4);
+  if (dx || dy) { schedScroll.scrollBy(dx, dy); moveDrag(drag.x, drag.y); }
+  drag.raf = requestAnimationFrame(autoScroll);
+}
+function endDrag(drop) {
+  const g = drag; drag = null;
+  if (g.touch) swallowTouch = Date.now();
+  cancelAnimationFrame(g.raf); g.ghost.remove();
+  document.body.classList.remove('dragging');
+  grid.querySelectorAll('.dragFrom, .dropTo').forEach(el => el.classList.remove('dragFrom', 'dropTo'));
+  lastTap = null;
+  if (drop && g.target) moveCell(g.r, g.d, g.target.r, g.target.d);
+  else if (redrawWaiting) { redrawWaiting = false; draw(); }
+}
+
+// Move a box (label + task + note + crossed-out mark) to another spot.
+// If the other spot has something in it, the two swap, so nothing is ever lost.
+function moveCell(fr, fd, tr, tday) {
+  const sch = current();
+  const a = Object.assign({}, sch.cells[fr][fd]), b = Object.assign({}, sch.cells[tr][tday]);
+  const fromT = sch.slots[fr], toT = sch.slots[tr];
+  const swapped = !!(b.label || b.task);
+  swapKeys(struck, weekId(), slotKey(fromT, fd), slotKey(toT, tday)); store.set('struck', struck);
+  swapNotes(slotKey(fromT, fd), slotKey(toT, tday));
+  const done = swapped ? 'Swapped ✓' : 'Moved ✓';
+
+  if (settings.mode === 'guest') {
+    guest.cells[tr][tday] = a; guest.cells[fr][fd] = b; store.set('guest', guest);
+    draw(); flashNote(done, 'ok', 2500);
+    return;
+  }
+
+  // Google Sheet: show it straight away, then save the NEW spot first and the OLD spot after,
+  // so if the internet drops halfway the task is never deleted (at worst it shows twice).
+  const writes = [[toT, tday, 'label', a.label], [toT, tday, 'task', a.task], [fromT, fd, 'label', b.label], [fromT, fd, 'task', b.task]]
+    .map(([time, d, f, value]) => ({ time, d, f, value, old: sch.cells[sch.slots.indexOf(time)][d][f] }))
+    .filter(w => w.value !== w.old);
+  writes.forEach(w => {
+    sheet.cells[sheet.slots.indexOf(w.time)][w.d][w.f] = w.value;
+    pending[w.time + '|' + w.d + '|' + w.f] = { value: w.value, at: Date.now() };
+  });
+  store.set('sheetCache', sheet); store.set('pending', pending);
+  draw();
+  writes.forEach(w => setCellClass(sheet.slots.indexOf(w.time), w.d, w.f, 'saving'));
+  flashNote('Moving...', '');
+
+  let i = 0;
+  const next = () => {
+    if (i >= writes.length) { flashNote(done, 'ok', 2500); return; }
+    const w = writes[i];
+    postEdit(w.time, w.d, w.f, w.value)
+      .then(() => { setCellClass(sheet.slots.indexOf(w.time), w.d, w.f, 'saved'); i++; next(); })
+      .catch(err => {
+        // put back everything that wasn't saved yet
+        writes.slice(i).forEach(u => {
+          const r = sheet.slots.indexOf(u.time);
+          if (r >= 0) sheet.cells[r][u.d][u.f] = u.old;
+          delete pending[u.time + '|' + u.d + '|' + u.f];
+        });
+        if (i < 2) { swapKeys(struck, weekId(), slotKey(fromT, fd), slotKey(toT, tday)); store.set('struck', struck); swapNotes(slotKey(fromT, fd), slotKey(toT, tday)); }
+        store.set('sheetCache', sheet); store.set('pending', pending);
+        draw();
+        const msg = String(err && err.message || err);
+        flashNote('Not moved: ' + (/fetch|network|json/i.test(msg) ? 'check the internet and the save link' : msg), 'bad', 8000);
+      });
+  };
+  next();
+}
+// swap two entries of obj[week] (used for crossed-out marks)
+function swapKeys(obj, week, ka, kb) {
+  const o = Object.assign({}, obj[week] || {}), va = o[ka], vb = o[kb];
+  delete o[ka]; delete o[kb];
+  if (va != null) o[kb] = va;
+  if (vb != null) o[ka] = vb;
+  obj[week] = o;
+}
+
+// ===== HOUR NOTES (double-click / double-tap the coloured label box) =====
+// Saved on this computer: { "09:00|0": "Call supplier, then..." }  (time|day -> note). Notes stay until you delete them.
+let notes = store.get('notes', {});
+const noteBox = document.getElementById('noteBox'), noteText = document.getElementById('noteText');
+let noteAt = null;                                   // which hour is open: { time, d }
+function noteFor(time, d) { return notes[time + '|' + d] || ''; }
+function swapNotes(ka, kb) {
+  const va = notes[ka], vb = notes[kb];
+  delete notes[ka]; delete notes[kb];
+  if (va) notes[kb] = va;
+  if (vb) notes[ka] = vb;
+  store.set('notes', notes);
+}
+function markNotes() {                               // folded corner on label boxes that have a note
+  const slots = current().slots;
+  grid.querySelectorAll('td.label').forEach(td => {
+    const n = noteFor(slots[Number(td.dataset.r)], td.dataset.d);
+    td.classList.toggle('hasNote', !!n);
+    if (n) td.title = n; else td.removeAttribute('title');
+  });
+}
+function openNote(r, d) {
+  const sch = current(), time = sch.slots[r], c = sch.cells[r][d];
+  noteAt = { time, d };
+  document.getElementById('noteTitle').textContent = DAYS[d] + '  ' + time;
+  document.getElementById('noteTask').textContent = [c.label, c.task].filter(Boolean).join('  /  ') || 'Nothing planned in this hour yet';
+  noteText.value = noteFor(time, d);
+  noteBox.hidden = false;
+  noteText.focus();
+}
+function storeHourNote() {
+  if (!noteAt) return;
+  const k = noteAt.time + '|' + noteAt.d;
+  if (noteText.value.trim()) notes[k] = noteText.value; else delete notes[k];
+  store.set('notes', notes);
+}
+function closeNote() { storeHourNote(); noteAt = null; noteBox.hidden = true; markNotes(); }
+noteText.addEventListener('input', storeHourNote);                          // saved while you type
+document.getElementById('noteDone').onclick = closeNote;
+document.getElementById('noteClear').onclick = () => { noteText.value = ''; closeNote(); };
+noteBox.addEventListener('click', e => { if (e.target === noteBox) closeNote(); });   // click outside the note
+noteBox.addEventListener('keydown', e => { if (e.key === 'Escape') closeNote(); });
 
 // ===== SAVING AN EDIT INTO THE GOOGLE SHEET =====
 // Edits that were sent but may not show up in the sheet's public copy yet (Google can take a minute).
@@ -705,13 +1052,8 @@ function saveToSheet(r, d, f, value) {
   flashNote('Saving...', '');
   if (f === 'task') { renderProgress(false); markDone(); }
 
-  fetch(settings.saveUrl, {
-    method: 'POST',
-    body: JSON.stringify({ tab: settings.sheetTab || 'Schedule', time, day: d, field: f, value })
-  })
-    .then(res => res.json())
-    .then(res => {
-      if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'The sheet said no.');
+  postEdit(time, d, f, value)
+    .then(() => {
       setCellClass(r, d, f, 'saved');
       flashNote('Saved ✓', 'ok', 2500);
     })
@@ -726,6 +1068,16 @@ function saveToSheet(r, d, f, value) {
       flashNote('Not saved: ' + (/fetch|network|json/i.test(msg) ? 'check the internet and the save link' : msg), 'bad', 8000);
       if (f === 'task') { renderProgress(false); markDone(); }
     });
+}
+
+// Sends one box to your Schedule Saver script. Fails (rejects) if the sheet didn't save it.
+function postEdit(time, d, f, value) {
+  return fetch(settings.saveUrl, {
+    method: 'POST',
+    body: JSON.stringify({ tab: settings.sheetTab || 'Schedule', time, day: d, field: f, value })
+  })
+    .then(res => res.json())
+    .then(res => { if (!res || !res.ok) throw new Error(res && res.error ? res.error : 'The sheet said no.'); return res; });
 }
 
 // After reading the sheet: keep our own recent edits on top until the sheet shows them too
@@ -796,7 +1148,7 @@ function loadSheet() {
     applyPending(parsed);
     sheet = parsed; store.set('sheetCache', sheet);
     finish(true);
-    if (gridFocused()) redrawWaiting = true;      // don't kick you out of the box you're typing in
+    if (gridFocused() || drag) redrawWaiting = true;   // don't kick you out of the box you're typing in (or dragging)
     else draw(first);
   };
   s.onerror = () => finish(false);
@@ -874,24 +1226,25 @@ document.getElementById('save').onclick = () => {
 // ----- The 9 tiers -----
 // A tier comes from how many DIFFERENT tasks you finished this week.
 // "min" = how many different tasks that tier needs.
-// The top tier (EPIC) needs at least 12 different tasks AND every task on the list ticked.
+// The top tier (PHANTOM) needs at least 12 different tasks AND every task on the list ticked.
 // Tier names and badges stay secret: only the one you've reached is shown.
+// "ink" = colour of the tier name on the white cards. Rename tiers freely here.
 const TIERS = [
-  { name:'Good',         min:1,  fill:'#DCEBE3', deep:'#BFD9CC', stroke:'#7FA898', ink:'#4D7A68' },
-  { name:'Great',        min:2,  fill:'#CFE6E6', deep:'#A9D2D4', stroke:'#5B9AA0', ink:'#2F6B72' },
-  { name:'Purrfect',     min:3,  fill:'#D3E3F6', deep:'#AFCBEE', stroke:'#6F95D0', ink:'#3D63A0' },
-  { name:'Excellent',    min:4,  fill:'#DCDAF5', deep:'#BDB8EC', stroke:'#8E86C4', ink:'#5A50A0' },
-  { name:'Amazing',      min:6,  fill:'#EADCF3', deep:'#D5BCEA', stroke:'#A07CC8', ink:'#6E4B99' },
-  { name:'Unbelievable', min:8,  fill:'#F9D2C2', deep:'#F3B39A', stroke:'#DC7A58', ink:'#A04A2B' },
-  { name:'Unreal',       min:10, fill:'#FCE3BC', deep:'#F8CB86', stroke:'#E0A04A', ink:'#9A6418' },
-  { name:'Insane',       min:11, fill:'#FFF3C4', deep:'#FBDB78', stroke:'#E8B53A', ink:'#8A6210' },
-  { name:'EPIC',         min:12, fill:'#F3E8FF', deep:'#D9C8F5', stroke:'#8E7CC3', ink:'#5A4A96' }
+  { name:'Rookie',      min:1,  ink:'#0B0B0D' },
+  { name:'Lookout',     min:2,  ink:'#0B0B0D' },
+  { name:'Lockpick',    min:3,  ink:'#1B5FD0' },
+  { name:'Infiltrator', min:4,  ink:'#1B5FD0' },
+  { name:'Shadow',      min:6,  ink:'#A30D12' },
+  { name:'Ace',         min:8,  ink:'#A30D12' },
+  { name:'Mastermind',  min:10, ink:'#E5141B' },
+  { name:'Legend',      min:11, ink:'#E5141B' },
+  { name:'PHANTOM',     min:12, ink:'#E5141B' }
 ];
 const TOP_LEVEL = TIERS.length;
 const KEEP_WEEKS = 8;                           // weeks kept for the ranking and the top 10
-const BIG_SIZE = i => Math.round(84 + i * 9);   // badges get bigger with each tier
+const BIG_SIZE = i => Math.round(92 + i * 8);   // badges get bigger with each tier
 
-// 0 = not started yet, 1..9 = Good..EPIC
+// 0 = not started yet, 1..9 = Rookie..PHANTOM
 function tierLevel(done, total) {
   if (done === 0) return 0;
   if (done >= TIERS[TOP_LEVEL - 1].min && done === total) return TOP_LEVEL;
@@ -900,89 +1253,112 @@ function tierLevel(done, total) {
   return lv;
 }
 
-// ----- Drawing the badges -----
+// ----- Drawing the badges (red, black and white, sharp edges, like a comic-book cut-out) -----
+const RED = '#E5141B', BLACK = '#0B0B0D', WHITE = '#F5F5F7', BLUE = '#2D7FF9', GOLD = '#FFD23F';
 const f1 = n => n.toFixed(1);
 const pts = a => a.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ');
 const ang = d => d * Math.PI / 180;
 function poly(n, r, rot = -90) { const a = []; for (let i = 0; i < n; i++) { const t = ang(rot + 360 * i / n); a.push([r * Math.cos(t), r * Math.sin(t)]); } return a; }
 function starP(n, ro, ri, rot = -90) { const a = []; for (let i = 0; i < 2 * n; i++) { const r = i % 2 ? ri : ro, t = ang(rot + 180 * i / n); a.push([r * Math.cos(t), r * Math.sin(t)]); } return a; }
-function wavy(n, r, amp) { const a = []; for (let i = 0; i < 180; i++) { const t = 2 * Math.PI * i / 180; const rr = r + amp * Math.cos(n * t); a.push([rr * Math.cos(t), rr * Math.sin(t)]); } return a; }
-const sparkle = (s, fill, cls = '', x = 0, y = 0) =>
-  `<g transform="translate(${x},${y})"><path class="${cls}" d="M0,${-s} Q0,0 ${s},0 Q0,0 0,${s} Q0,0 ${-s},0 Q0,0 0,${-s}Z" fill="${fill}"/></g>`;
-const star5 = (r, fill) => `<polygon points="${pts(starP(5, r, r * 0.45))}" fill="${fill}" stroke-linejoin="round"/>`;
-const shine = `<ellipse cx="-14" cy="-22" rx="17" ry="7" fill="#FFFFFF" opacity="0.5" transform="rotate(-28 -14 -22)"/>`;
-const miniPlane = c => `<g transform="scale(0.85)"><polygon points="-26,-4 26,-14 -4,14" fill="#FFFFFF" stroke="${c.ink}" stroke-width="2" stroke-linejoin="round"/>
-  <polygon points="26,-14 -4,14 -8,4" fill="${c.deep}" stroke="${c.ink}" stroke-width="2" stroke-linejoin="round"/></g>`;
-const shield = (s, fill, stroke, sw) => `<path transform="scale(${s})" d="M0,-48 L40,-34 L37,8 Q31,36 0,50 Q-31,36 -37,8 L-40,-34 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw / s}" stroke-linejoin="round"/>`;
-const crown = (y, fill, stroke) => `<g transform="translate(0,${y})">
-  <polygon points="-20,8 -20,-8 -10,1 0,-14 10,1 20,-8 20,8" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="-20" cy="-10" r="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><circle cx="0" cy="-16" r="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
-  <circle cx="20" cy="-10" r="3" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/></g>`;
-function laurel(r, fill, stroke) {
-  let s = '';
-  for (let k = 0; k < 7; k++) {
-    const t = 118 + k * 18;
-    for (const side of [1, -1]) {
-      const a = side === 1 ? t : 180 - t;
-      const x = r * Math.cos(ang(a)), y = r * Math.sin(ang(a));
-      s += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="9" ry="4" fill="${fill}" stroke="${stroke}" stroke-width="1.2" transform="rotate(${f1(a + 90 + side * 28)} ${f1(x)} ${f1(y)})"/>`;
-    }
+function rnd(seed) { const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }   // same "random" number every time
+// A spiky burst whose spikes are all a bit different (like a comic "POW!")
+function jag(n, ro, ri, seed, rot = -90) {
+  const a = [];
+  for (let i = 0; i < 2 * n; i++) {
+    const r = i % 2 === 0 ? ro * (0.8 + 0.2 * rnd(seed + i)) : ri * (0.86 + 0.24 * rnd(seed + i + 50));
+    const t = ang(rot + 180 * i / n + (rnd(seed + i + 99) - 0.5) * (80 / n));
+    a.push([r * Math.cos(t), r * Math.sin(t)]);
   }
-  return s;
+  return a;
 }
-const wing = (fill, stroke) => `<path d="M-26,-14 C-58,-36 -74,-8 -62,8 C-72,12 -68,28 -52,26 C-58,36 -46,44 -30,32 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M-34,-12 C-48,-14 -56,-4 -54,6 M-34,0 C-46,4 -50,14 -46,20" fill="none" stroke="${stroke}" stroke-width="1.5" opacity="0.6"/>`;
+// Sticker look: white edge, then black outline, then the colour
+const sticker = (p, fill, w = 1) =>
+  `<polygon points="${p}" fill="${WHITE}" stroke="${WHITE}" stroke-width="${f1(12 * w)}" stroke-linejoin="round"/>` +
+  `<polygon points="${p}" fill="${fill}" stroke="${BLACK}" stroke-width="${f1(5 * w)}" stroke-linejoin="miter" stroke-miterlimit="3"/>`;
+const sharp = (n, ro, ri, fill, stroke = BLACK, sw = 3, rot = -90) =>
+  `<polygon points="${pts(starP(n, ro, ri, rot))}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="miter"/>`;
+const glint = (s, x, y, cls = 'twinkle', fill = WHITE) =>
+  `<g transform="translate(${x},${y})"><polygon class="${cls}" points="${pts(starP(4, s, s * 0.22))}" fill="${fill}"/></g>`;
+const bolt = (fill, s = 1) => `<polygon transform="scale(${s})" points="8,-30 -14,4 -2,4 -8,30 14,-6 2,-6" fill="${fill}" stroke="${BLACK}" stroke-width="2.5" stroke-linejoin="miter"/>`;
+const crown = (y, fill) => `<polygon transform="translate(0,${y})" points="-22,9 -24,-11 -11,-1 0,-19 11,-1 24,-11 22,9" fill="${fill}" stroke="${BLACK}" stroke-width="3" stroke-linejoin="miter"/>`;
+const card = (fill, line) => `<polygon points="-21,-29 21,-29 21,29 -21,29" fill="${fill}" stroke="${line}" stroke-width="3.5" stroke-linejoin="miter"/>`;
+const spade = `<path d="M0,-12 C7,-5 14,0 9,7 C6,10 2,9 1,6 L4,14 L-4,14 L-1,6 C-2,9 -6,10 -9,7 C-14,0 -7,-5 0,-12Z" fill="${BLACK}"/>`;
+const SHIELD = '0,-44 38,-30 34,10 0,46 -34,10 -38,-30';
 
 let uid = 0;
 function badge(level, size) {
   const c = TIERS[level - 1], id = 'b' + (uid++);
-  const g = `url(#g${id})`, iri = `url(#i${id})`;
-  const defs = `<defs>
-    <radialGradient id="g${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="${c.fill}"/><stop offset="1" stop-color="${c.deep}"/></radialGradient>
-    <linearGradient id="i${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F6B8D0"/><stop offset="0.3" stop-color="#C9B8F2"/><stop offset="0.55" stop-color="#B9D3F6"/>
-      <stop offset="0.8" stop-color="#A8E6DA"/><stop offset="1" stop-color="#FBE3A0"/>
-      <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="5s" repeatCount="indefinite"/>
-    </linearGradient></defs>`;
+  const dots = `url(#h${id})`;
+  const defs = `<defs><pattern id="h${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+    <circle cx="3" cy="3" r="1.4" fill="${BLACK}" opacity="0.35"/></pattern></defs>`;
   let body = '', cls = '', moves = false;
   switch (level) {
-    case 1: body = `<circle r="40" fill="${g}" stroke="${c.stroke}" stroke-width="5"/>${shine}${sparkle(18, c.ink)}`; break;
-    case 2: body = `<circle r="44" fill="${g}" stroke="${c.stroke}" stroke-width="5"/><circle r="34" fill="none" stroke="${c.ink}" stroke-width="2" stroke-dasharray="3 5" opacity="0.6"/>${shine}${star5(19, c.ink)}`; break;
-    case 3: body = `<polygon points="${pts(poly(6, 47))}" fill="${g}" stroke="${c.stroke}" stroke-width="5" stroke-linejoin="round"/><polygon points="${pts(poly(6, 36))}" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.85" stroke-linejoin="round"/>${shine}${star5(21, c.ink)}`; break;
-    case 4: body = `<polygon points="${pts(wavy(12, 44, 5))}" fill="${g}" stroke="${c.stroke}" stroke-width="4.5"/><circle r="31" fill="#FFFFFF" opacity="0.5"/>${shine}${miniPlane(c)}`; break;
-    case 5: body = `${shield(1, g, c.stroke, 5)}${shield(0.78, 'none', '#FFFFFF', 2.5)}${shine}${star5(20, c.ink)}${sparkle(6, c.ink, '', -22, 22)}${sparkle(6, c.ink, '', 22, 22)}`; break;
-    case 6: body = `${wing('#FFFFFF', c.stroke)}<g transform="scale(-1,1)">${wing('#FFFFFF', c.stroke)}</g>${shield(0.82, g, c.stroke, 5)}${shine}${star5(18, c.ink)}`; break;
-    case 7: // Unreal: spinning burst + twinkles (moves)
-      body = `<g class="spin"><polygon points="${pts(starP(8, 58, 42))}" fill="${g}" stroke="${c.stroke}" stroke-width="3.5" stroke-linejoin="round"/></g>
-              <circle r="32" fill="${g}" stroke="${c.stroke}" stroke-width="3.5"/>${shine}<polygon points="${pts(starP(4, 22, 6))}" fill="${c.ink}"/>
-              ${sparkle(7, '#FFFFFF', 'twinkle', 36, -40)}${sparkle(6, '#FFFFFF', 'twinkle', -42, 32)}${sparkle(5, '#FFFFFF', 'twinkle', 40, 36)}`;
-      cls = 'glow'; moves = true; break;
-    case 8: // Insane: sun rays spinning both ways + crown (moves)
-      body = `<g class="spin"><polygon points="${pts(starP(16, 64, 44))}" fill="#FFE39A" opacity="0.95"/></g>
-              <g class="spinR"><polygon points="${pts(starP(12, 58, 42, -75))}" fill="#FFFFFF" opacity="0.75"/></g>
-              <circle r="37" fill="${g}" stroke="${c.stroke}" stroke-width="4.5"/>${shine}${crown(-46, '#FFE39A', c.stroke)}
-              ${sparkle(20, '#FFFFFF')}<path d="M0,-20 Q0,0 20,0 Q0,0 0,20 Q0,0 -20,0 Q0,0 0,-20Z" fill="none" stroke="${c.ink}" stroke-width="2"/>
-              ${sparkle(7, '#FFFFFF', 'twinkle', 48, -46)}${sparkle(6, '#FFFFFF', 'twinkle', -52, 40)}`;
-      cls = 'glow'; moves = true; break;
-    case 9: // EPIC: rainbow diamond with laurels, rays and sparkles (moves)
-      body = `<g class="spin"><polygon points="${pts(starP(20, 66, 46))}" fill="${iri}" opacity="0.85"/></g>
-              ${laurel(52, '#E6D9FA', '#8E7CC3')}
-              <polygon points="-34,-12 34,-12 0,46" fill="${iri}" stroke="#7D6BB8" stroke-width="3" stroke-linejoin="round"/>
-              <polygon points="-34,-12 -18,-32 18,-32 34,-12" fill="${iri}" stroke="#7D6BB8" stroke-width="3" stroke-linejoin="round"/>
-              <polygon points="-34,-12 -18,-32 18,-32 34,-12" fill="#FFFFFF" opacity="0.35"/>
-              <path d="M-18,-32 L-9,-12 L0,-32 L9,-12 L18,-32 M-9,-12 L0,46 L9,-12" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.85"/>
-              ${sparkle(9, '#FFFFFF', 'twinkle', -42, -44)}${sparkle(7, '#FFFFFF', 'twinkle', 46, -30)}
-              ${sparkle(8, '#FFFFFF', 'twinkle', 42, 42)}${sparkle(6, '#FFFFFF', 'twinkle', -46, 34)}`;
+    case 1: // Rookie: red burst, white spark
+      body = `${sticker(pts(jag(9, 50, 31, 11)), RED)}${sharp(4, 26, 7, WHITE)}`;
+      break;
+    case 2: // Lookout: red burst crossed by a black slash, white star
+      body = `${sticker(pts(jag(10, 54, 33, 23)), RED)}
+              <polygon points="-58,-6 56,-18 58,6 -56,18" fill="${BLACK}" stroke="${WHITE}" stroke-width="3" transform="rotate(-8)"/>
+              ${sharp(5, 22, 9, WHITE, BLACK, 3, -100)}${glint(7, 38, -38)}`;
+      break;
+    case 3: // Lockpick: black burst, white disc with a red keyhole
+      body = `${sticker(pts(jag(12, 56, 38, 37)), BLACK)}
+              <circle r="29" fill="${WHITE}" stroke="${RED}" stroke-width="5"/>
+              <circle cy="-7" r="8.5" fill="${RED}"/><polygon points="-6,-3 6,-3 10,17 -10,17" fill="${RED}"/>
+              ${glint(8, -40, -34)}`;
+      break;
+    case 4: // Infiltrator: blue shadow behind a red burst, black diamond, white lightning bolt
+      body = `<polygon points="${pts(jag(11, 56, 36, 41))}" fill="${BLUE}" transform="translate(6,5)"/>
+              ${sticker(pts(jag(11, 56, 36, 41)), RED)}
+              ${sticker('0,-40 30,0 0,40 -30,0', BLACK, 0.7)}${bolt(WHITE, 0.95)}`;
+      break;
+    case 5: // Shadow: black burst, red inner burst with dots, white star
+      body = `${sticker(pts(jag(14, 62, 42, 53)), BLACK)}
+              <polygon points="${pts(jag(10, 44, 28, 59))}" fill="${RED}" stroke="${WHITE}" stroke-width="2.5" stroke-linejoin="miter"/>
+              <polygon points="${pts(jag(10, 44, 28, 59))}" fill="${dots}"/>
+              ${sharp(5, 23, 9, WHITE, BLACK, 3)}${glint(8, 44, -40)}${glint(6, -46, 36)}`;
+      break;
+    case 6: // Ace: red burst with two playing cards fanned out
+      body = `${sticker(pts(jag(12, 60, 40, 67)), RED)}
+              <g transform="rotate(-18) translate(-9,3)">${card(BLACK, WHITE)}</g>
+              <g transform="rotate(12) translate(9,-2)">${card(WHITE, BLACK)}
+                <text x="-16" y="-10" font-family="Anton,Impact,sans-serif" font-size="17" fill="${RED}">A</text>
+                <g transform="translate(0,6)">${spade}</g></g>
+              ${glint(8, 46, -40)}`;
+      break;
+    case 7: // Mastermind: turning red/black wheel, black shield, white crown (moves)
+      body = `<g class="spin"><polygon points="${pts(starP(16, 68, 40))}" fill="${RED}"/>
+                <polygon points="${pts(starP(8, 68, 28, -78.75))}" fill="${BLACK}" opacity="0.9"/></g>
+              ${sticker(SHIELD, BLACK)}${crown(-4, WHITE)}
+              <polygon points="-16,16 16,16 12,24 -12,24" fill="${RED}"/>
+              ${glint(8, 44, -44)}${glint(6, -48, 34)}${glint(5, 46, 38)}`;
+      cls = 'glowR'; moves = true; break;
+    case 8: // Legend: gold and white rays turning both ways, red burst, black hexagon, gold star (moves)
+      body = `<g class="spin"><polygon points="${pts(starP(18, 70, 44))}" fill="${GOLD}"/></g>
+              <g class="spinR"><polygon points="${pts(starP(12, 62, 40, -75))}" fill="${WHITE}" opacity="0.9"/></g>
+              ${sticker(pts(jag(12, 52, 36, 83)), RED)}
+              ${sticker(pts(poly(6, 32)), BLACK, 0.7)}${sharp(5, 22, 9, GOLD, WHITE, 2.5)}
+              ${glint(9, 48, -46)}${glint(7, -50, 40)}${glint(6, -44, -48)}`;
+      cls = 'glowG'; moves = true; break;
+    case 9: // PHANTOM: red and black rays, blue "glitch" copy, white burst, black diamond, gold crown (moves)
+      body = `<g class="spin"><polygon points="${pts(starP(22, 72, 46))}" fill="${RED}"/></g>
+              <g class="spinR"><polygon points="${pts(starP(14, 62, 44, -80))}" fill="${BLACK}"/></g>
+              <g class="jitter"><polygon points="${pts(jag(13, 56, 38, 97))}" fill="${BLUE}"/></g>
+              ${sticker(pts(jag(13, 56, 38, 97)), WHITE)}
+              ${sticker('0,-36 28,2 0,42 -28,2', BLACK, 0.7)}
+              ${crown(-40, GOLD)}${sharp(5, 18, 7, RED, WHITE, 2.5, -90)}
+              ${glint(10, 50, -48)}${glint(8, -52, 42)}${glint(7, 52, 44)}${glint(6, -50, -46)}`;
       cls = 'glowP'; moves = true; break;
   }
   if (moves) body = `<g class="float">${body}</g>`;
-  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="-70 -70 140 140" style="overflow:visible" role="img" aria-label="${c.name} badge">${defs}${body}</svg>`;
+  return `<svg class="${cls}" width="${size}" height="${size}" viewBox="-75 -75 150 150" style="overflow:visible" role="img" aria-label="${c.name} badge">${defs}${body}</svg>`;
 }
-const EMPTY_BADGE = size => `<svg width="${size}" height="${size}" viewBox="-70 -70 140 140" aria-label="No badge yet"><circle r="44" fill="none" stroke="#A49FB0" stroke-width="5" stroke-dasharray="7 9"/></svg>`;
+const EMPTY_BADGE = size => `<svg width="${size}" height="${size}" viewBox="-75 -75 150 150" aria-label="No badge yet">
+  <polygon points="${pts(jag(10, 52, 34, 5))}" fill="none" stroke="#8C8C96" stroke-width="4" stroke-dasharray="8 7" stroke-linejoin="miter"/></svg>`;
 
 // ----- Weeks (Monday to Sunday) -----
-function weekStart(weeksAgo = 0) {
-  const d = new Date(); d.setHours(0, 0, 0, 0);
+function weekStart(weeksAgo = 0) {          // a new week starts Monday at the start of the day (5 AM when rows go past midnight)
+  const d = schedNow(); d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - 7 * weeksAgo);
   return d;
 }
@@ -1030,14 +1406,68 @@ function weekStats() {
   const doneList = tasks.filter(t => set.has(t.key));
   return { tasks, set, doneList, done: doneList.length, total: tasks.length };
 }
-// Put a green tick on every schedule box whose task is ticked this week
+// Small red tick on every box whose task is ticked this week; line through the boxes you crossed out
 function markDone() {
-  const set = tickedSet();
+  const set = tickedSet(), o = weekStruck(), slots = current().slots;
   document.querySelectorAll('#grid td.task').forEach(td => {
-    const inp = td.querySelector('input'), t = inp ? inp.value : td.textContent;
-    td.classList.toggle('done', t.trim() !== '' && set.has(normKey(t)));
+    const inp = td.querySelector('input'), t = inp ? inp.value : td.textContent, has = t.trim() !== '';
+    td.classList.toggle('done', has && set.has(normKey(t)));
+    td.classList.toggle('struck', has && o[slotKey(slots[Number(td.dataset.r)], td.dataset.d)] === normKey(t));
   });
 }
+
+// ----- Crossing out (double-click / double-tap a task box) -----
+// Saved on this computer, per week: { "2026-11-30": { "09:00|0": "statistik" } }  (time|day -> task)
+// A new week starts clean. If you change the task's text, its line goes away.
+let struck = store.get('struck', {});
+function slotKey(time, d) { return time + '|' + d; }
+function weekStruck() { return struck[weekId()] || {}; }
+function saveStruck(o) { struck[weekId()] = o; pruneOld(struck); store.set('struck', struck); }
+function anyStruck(key) {                         // is any box with this task crossed out this week?
+  const sch = current(), o = weekStruck();
+  return Object.keys(o).some(k => {
+    if (o[k] !== key) return false;
+    const [t, d] = k.split('|'), r = sch.slots.indexOf(t);
+    return r >= 0 && normKey(sch.cells[r][Number(d)].task) === key;
+  });
+}
+function clearStrikes(key) {                      // un-ticking a task on Progress also removes its lines
+  const o = Object.assign({}, weekStruck());
+  Object.keys(o).forEach(k => { if (o[k] === key) delete o[k]; });
+  saveStruck(o);
+}
+function levelNow() { const st = weekStats(); return tierLevel(st.done, st.total); }
+function toggleStrike(r, d) {
+  const sch = current(), td = findTd(r, d, 'task'), inp = td && td.querySelector('input');
+  const text = (inp ? inp.value : sch.cells[r][d].task).trim().replace(/\s+/g, ' ');
+  if (!text) { flashNote('Empty box: type a task first', '', 2500); return; }
+  const key = normKey(text), sk = slotKey(sch.slots[r], d), o = Object.assign({}, weekStruck());
+  const before = levelNow();
+  if (o[sk] === key) {                            // already crossed out: bring it back
+    delete o[sk]; saveStruck(o);
+    if (!anyStruck(key)) setTicked(key, false);
+  } else {
+    o[sk] = key; saveStruck(o);
+    setTicked(key, true, text);                   // crossing out also ticks it on the Progress page
+  }
+  markDone();
+  if (td && o[sk]) { td.classList.remove('justStruck'); void td.offsetWidth; td.classList.add('justStruck'); }
+  renderProgress(false);
+  celebrate(before);
+}
+
+// ----- Tier-up pop-up -----
+function celebrate(before) { const after = levelNow(); if (after > before) showTierPop(after); }
+function showTierPop(level) {
+  const c = TIERS[level - 1], pop = document.getElementById('tierPop');
+  document.getElementById('tpHead').innerHTML = ransom(level === TOP_LEVEL ? 'Top tier!' : 'Tier up!');
+  document.getElementById('tpBadge').innerHTML = badge(level, 176);
+  document.getElementById('tpName').innerHTML = ransom(c.name);
+  pop.hidden = false; pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
+  clearTimeout(showTierPop.t); showTierPop.t = setTimeout(hideTierPop, 3500);
+}
+function hideTierPop() { document.getElementById('tierPop').hidden = true; }
+document.getElementById('tierPop').addEventListener('click', hideTierPop);
 function saveWeekRecord(st) {
   if (!st.total) return;
   history[weekId()] = { done: st.done, total: st.total, ticked: st.doneList.map(t => t.name) };
@@ -1091,21 +1521,15 @@ function renderProgress(fromTick) {
   const wrap = document.getElementById('badgeWrap'), nameEl = document.getElementById('tierName');
   if (level !== lastLevel) {
     if (level === 0) {
-      wrap.innerHTML = EMPTY_BADGE(80);
-      nameEl.textContent = 'Not started'; nameEl.style.fontSize = '22px'; nameEl.style.color = '#8A93A0'; nameEl.className = 'serif';
+      wrap.innerHTML = EMPTY_BADGE(96);
+      nameEl.innerHTML = '<span class="notyet">Not started</span>'; nameEl.style.fontSize = ''; nameEl.className = 'serif';
     } else {
       const c = TIERS[level - 1];
       wrap.innerHTML = badge(level, BIG_SIZE(level - 1));
-      nameEl.textContent = c.name;
-      nameEl.style.fontSize = (24 + (level - 1) * 2.4) + 'px';
-      nameEl.style.color = c.ink;
-      nameEl.className = 'serif' + (level === TOP_LEVEL ? ' epic' : '');
-      if (fromTick && lastLevel !== null && level > lastLevel) {
-        wrap.firstChild.classList.add('pop');
-        const t = document.getElementById('toast');
-        t.textContent = level === TOP_LEVEL ? 'EPIC week!' : 'Tier up!';
-        t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
-      }
+      nameEl.innerHTML = ransom(c.name);                       // cut-out letters, like the titles
+      nameEl.style.fontSize = (22 + (level - 1) * 1.6) + 'px';
+      nameEl.className = 'serif' + (level === TOP_LEVEL ? ' top' : '');
+      if (fromTick && lastLevel !== null && level > lastLevel) wrap.firstChild.classList.add('pop');
     }
     lastLevel = level;
   }
@@ -1141,10 +1565,12 @@ function renderProgress(fromTick) {
 document.getElementById('plist').addEventListener('change', e => {
   const k = e.target.dataset.k;
   if (k == null) return;
-  const task = weekStats().tasks.find(t => t.key === k);
+  const task = weekStats().tasks.find(t => t.key === k), before = levelNow();
   setTicked(k, e.target.checked, task ? task.name : k);
+  if (!e.target.checked) clearStrikes(k);
   renderProgress(true);
   markDone();
+  celebrate(before);
 });
 
 // ----- Last 8 weeks ranking -----
