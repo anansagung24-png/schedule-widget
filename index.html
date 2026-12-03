@@ -278,24 +278,54 @@
   .jitter  { animation:jitter 1.8s steps(1) infinite; }
   @keyframes jitter { 0%,100% { transform:translate(-4px,3px); } 30% { transform:translate(-7px,1px); } 60% { transform:translate(-2px,5px); } 85% { transform:translate(-6px,4px); } }
 
-  /* ---- tier-up pop-up (shows on any page) ---- */
-  #tierPop { position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; overflow:hidden;
-             background:rgba(11,11,13,0.86); cursor:pointer; }
-  #tierPop .tpRays { position:absolute; left:50%; top:50%; width:240vmax; height:240vmax; transform:translate(-50%,-50%);
-                     background:repeating-conic-gradient(var(--red) 0 8deg, var(--redD) 8deg 16deg); animation:rays 18s linear infinite; }
-  #tierPop .tpSlash { position:absolute; left:-30%; right:-30%; top:50%; height:46%; background:var(--ink);
-                      border-top:8px solid var(--white); border-bottom:8px solid var(--white); transform:translateY(-50%) rotate(-11deg); }
-  #tierPop .tpBox { position:relative; text-align:center; }
-  #tpHead { font-size:30px; }
-  #tpName { font-size:34px; margin-top:4px; }
-  #tpBadge { height:190px; display:flex; align-items:center; justify-content:center; }
-  #tierPop .tpSub { color:var(--mute); font-size:12px; margin-top:8px; letter-spacing:1px; text-transform:uppercase; }
-  #tierPop.go .tpSlash { animation:tpSlash .45s cubic-bezier(.2,.9,.3,1.1) both; }
-  #tierPop.go .tpRays  { animation:tpFade .3s both, rays 18s linear infinite; }
-  #tierPop.go #tpBadge { animation:tpStamp .55s .2s cubic-bezier(.2,1.6,.4,1) both; }
-  @keyframes tpSlash { from { transform:translate(-120%,-50%) rotate(-11deg); } to { transform:translateY(-50%) rotate(-11deg); } }
-  @keyframes tpFade  { from { opacity:0; } }
-  @keyframes tpStamp { from { opacity:0; transform:scale(2.6) rotate(-25deg); } to { opacity:1; transform:none; } }
+  /* ---- tier-up: small card that slides in at the bottom right (you can keep using the app) ---- */
+  #tierPop { position:fixed; right:12px; bottom:16px; z-index:70; pointer-events:none; display:flex; align-items:center; gap:12px;
+             max-width:calc(100% - 24px); padding:8px 18px 8px 10px; background:var(--ink); color:var(--white);
+             border:3px solid var(--white); box-shadow:5px 5px 0 var(--red); transform:rotate(-2deg); }
+  #tierPop.go  { animation:tpIn .55s cubic-bezier(.2,1.3,.4,1) both; }
+  #tierPop.out { animation:tpOut .35s ease-in both; }
+  @keyframes tpIn  { from { transform:translateX(130%) rotate(-12deg) skewX(-14deg); } to { transform:rotate(-2deg); } }
+  @keyframes tpOut { to { transform:translateX(130%) rotate(6deg); opacity:0; } }
+  #tpBadge { position:relative; width:64px; height:64px; flex:none; display:flex; align-items:center; justify-content:center; }
+  #tpBadge::before { content:""; position:absolute; left:50%; top:50%; width:120px; height:120px;
+                     background:repeating-conic-gradient(rgba(229,20,27,0.9) 0 10deg, transparent 10deg 20deg);
+                     -webkit-mask:radial-gradient(circle, #000 0 25%, transparent 65%); mask:radial-gradient(circle, #000 0 25%, transparent 65%);
+                     animation:rays 6s linear infinite; }
+  #tpBadge > svg { position:relative; }
+  #tierPop.go #tpBadge > svg { animation:tpStamp .5s .3s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes tpStamp { from { opacity:0; transform:scale(2.4) rotate(-25deg); } to { opacity:1; transform:none; } }
+  #tpHead { font-size:13px; letter-spacing:3px; color:var(--red); }
+  #tpName { font-size:22px; margin:2px 0; }
+  #tpSub  { font-size:12px; color:#C9C9D1; font-weight:600; }
+  .shard { position:absolute; left:50%; top:50%; width:9px; height:9px; background:var(--white); pointer-events:none;
+           clip-path:polygon(50% 0, 100% 100%, 0 100%); animation:shard .7s .3s cubic-bezier(.1,.8,.3,1) both; }
+  .shard.r { background:var(--red); }
+  @keyframes shard { from { transform:translate(-50%,-50%) rotate(0) scale(1.3); opacity:1; }
+                     to   { transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(.4); opacity:0; } }
+  /* "+1H" that floats up from a box when you cross it out */
+  .plus1 { position:fixed; z-index:61; pointer-events:none; font-family:"Anton","Impact",sans-serif; font-size:18px; letter-spacing:1px;
+           color:#fff; background:var(--red); padding:0 7px; transform:translate(-50%,-50%) rotate(-6deg);
+           clip-path:polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); animation:plus1 .9s ease-out both; }
+  .plus1.minus { background:#3A3A42; }
+  @keyframes plus1 { 0% { opacity:0; margin-top:6px; } 20% { opacity:1; } 100% { opacity:0; margin-top:-34px; } }
+
+  /* little note button inside a task box (shows when you point at or click the box) */
+  .nbtn { display:none; position:absolute; right:3px; top:50%; transform:translateY(-50%) rotate(-6deg); z-index:2;
+          width:20px; height:18px; padding:0; font-size:12px; line-height:18px; font-weight:700; text-transform:none;
+          background:var(--red); color:#fff; clip-path:none; border:1px solid #fff; }
+  .nbtn:hover { background:var(--white); color:var(--red); transform:translateY(-50%) rotate(-6deg) scale(1.1); }
+  td.task:hover .nbtn, td.task:focus-within .nbtn { display:block; }
+  td.task:focus-within input { padding-right:22px; }
+
+  /* settings: hours to show */
+  #hourChips { display:grid; grid-template-columns:repeat(6, 1fr); gap:4px; margin:6px 0 8px; }
+  #hourChips label { display:block; cursor:pointer; }
+  #hourChips input { position:absolute; opacity:0; width:1px; height:1px; }
+  #hourChips span { display:block; text-align:center; padding:4px 0; font-weight:700; background:#000; color:#5A5A64;
+                    border:2px solid var(--line); text-decoration:line-through; }
+  #hourChips input:checked + span { background:var(--white); color:var(--ink); border-color:var(--white); text-decoration:none; }
+  #hourChips input:focus-visible + span { outline:2px solid var(--blue); }
+  #panel button.small { font-size:12px; padding:2px 12px; margin-bottom:8px; }
 
   /* ---- hour note pop-up ---- */
   #noteBox { position:fixed; inset:0; z-index:65; display:flex; align-items:center; justify-content:center; padding:16px;
@@ -454,7 +484,7 @@
 
     <section class="card">
       <h2 class="serif">This week's tasks</h2>
-      <div class="muted" style="margin-bottom:6px">Each different task appears once. Tick it when it's done.</div>
+      <div class="muted" style="margin-bottom:6px">Each different task appears once. Crossing out a task on the Schedule ticks it here. Tiers count crossed-out hours (1 hour = 1 point).</div>
       <div id="plist"></div>
     </section>
 
@@ -503,20 +533,23 @@
     <div class="note">The "Web app URL" of your Schedule Saver script. Paste only this (leave Sheet link empty) and the widget finds your sheet by itself. Leave empty to keep the widget read-only. Keep this link private: anyone who has it can change your schedule.</div>
   </div>
 
+  <h3>Hours to show</h3>
+  <div class="note">White = shown. Tap an hour to hide it (its tasks are kept, just not shown).</div>
+  <div id="hourChips"></div>
+  <button type="button" id="hoursAll" class="small">Show all hours</button>
+
   <div id="panelMsg"></div>
   <button id="save" class="on">Save</button>
   <button id="cancel">Cancel</button>
 </div>
 
-<!-- Tier-up pop-up (click anywhere to close) -->
-<div id="tierPop" hidden>
-  <div class="tpRays"></div>
-  <div class="tpSlash"></div>
-  <div class="tpBox">
+<!-- Tier-up: small card at the bottom right, goes away by itself -->
+<div id="tierPop" hidden aria-live="polite">
+  <div id="tpBadge"></div>
+  <div>
     <div id="tpHead" class="serif"></div>
-    <div id="tpBadge"></div>
     <div id="tpName" class="serif"></div>
-    <div class="tpSub">tap to close</div>
+    <div id="tpSub"></div>
   </div>
 </div>
 
@@ -591,7 +624,28 @@ function fitSlots(data, slots) {
   return { slots: all, cells: all.map(t => have.get(t) || DAYS.map(() => ({ label:'', task:'' }))) };
 }
 
-let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule', saveUrl:'' }, store.get('settings', {}));
+// Google Sheet mode: always show one row per hour (05:00 ... 04:00), whatever times the sheet has.
+// Each sheet row goes into its hour (an exact "09:00" row wins over "09:30").
+// src remembers which sheet row each hour came from, so edits are saved to the right row.
+function hourly(raw) {
+  const out = { slots: DEFAULT_SLOTS.slice(), cells: DEFAULT_SLOTS.map(() => DAYS.map(() => ({ label:'', task:'' }))), src: {} };
+  const idx = raw.slots.map((t, i) => i).sort((a, b) => (raw.slots[a].endsWith(':00') ? 0 : 1) - (raw.slots[b].endsWith(':00') ? 0 : 1));
+  idx.forEach(i => {
+    const t = raw.slots[i], h = t.slice(0, 2) + ':00', r = out.slots.indexOf(h);
+    if (r < 0 || out.src[h]) return;
+    out.src[h] = t;
+    out.cells[r] = raw.cells[i].map(c => ({ label: c.label || '', task: c.task || '' }));
+  });
+  return out;
+}
+// Hours that have no row in your Google Sheet yet (and are not hidden)
+function missingHours() {
+  if (settings.mode !== 'sheet' || !sheet || !sheet.src) return [];
+  const hid = new Set(settings.hidden || []);
+  return sheet.slots.filter(h => !sheet.src[h] && !hid.has(h));
+}
+
+let settings = Object.assign({ mode:'guest', view:'day', page:'schedule', sheetId:'', sheetTab:'Schedule', saveUrl:'', hidden:[] }, store.get('settings', {}));
 // When the widget is opened from your Schedule Saver script, the script tells it which sheet
 // and save link to use (window.SCHEDULE_PRESET). On GitHub there is no preset, so nothing changes.
 const PRESET = window.SCHEDULE_PRESET || null;
@@ -605,6 +659,7 @@ if (PRESET && PRESET.saveUrl && (!settings.saveUrl || settings.sheetId === PRESE
 let guest = fitSlots(store.get('guest', null) || blank(DEFAULT_SLOTS), DEFAULT_SLOTS);   // what you typed in the widget
 store.set('guest', guest);
 let sheet = store.get('sheetCache', null);                        // last copy read from the Google Sheet
+if (sheet && !sheet.src) sheet = hourly(sheet);                    // older saved copy: put it on the hourly rows
 let viewDay = todayIndex();
 let followToday = true;
 let lastToday = todayIndex();
@@ -665,6 +720,7 @@ function currentPos(slots) {
   return { day: todayIndex(), slot };
 }
 
+const NOTE_BTN = '<button type="button" class="nbtn" tabindex="-1" title="Note for this hour" aria-label="Note for this hour">&#9998;</button>';
 // Build the table (called when the data or the view changes)
 // animate = true makes the rows slide in (used when you change day or view, not on refreshes)
 function draw(animate) {
@@ -679,7 +735,9 @@ function draw(animate) {
   else html += '<th>Label</th><th>Task</th>';
   html += '</tr>';
 
+  const hid = new Set(settings.hidden || []);
   sch.slots.forEach((h, r) => {
+    if (hid.has(h)) return;                         // hidden in ⚙ settings
     html += '<tr style="--i:' + (r + 1) + '"><td class="time">' + esc(h) + '</td>';
     days.forEach(d => {
       const c = sch.cells[r][d];
@@ -688,10 +746,10 @@ function draw(animate) {
       const note = noteFor(h, d), nc = note ? ' hasNote' : '', nt = note ? ' title="' + esc(note) + '"' : '';
       if (editable) {
         html += '<td class="label' + nc + '"' + at + nt + ' style="' + st + '"><input list="labels" data-f="label" aria-label="Label, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.label) + '"></td>';
-        html += '<td class="task"' + at + '><input data-f="task" aria-label="Task, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.task) + '"></td>';
+        html += '<td class="task"' + at + '><input data-f="task" aria-label="Task, ' + DAYS[d] + ' ' + esc(h) + '" value="' + esc(c.task) + '">' + NOTE_BTN + '</td>';
       } else {
         html += '<td class="label' + nc + '"' + at + ' style="' + st + '" title="' + esc(note || c.label) + '">' + esc(c.label) + '</td>';
-        html += '<td class="task"' + at + ' title="' + esc(c.task) + '">' + esc(c.task) + '</td>';
+        html += '<td class="task"' + at + ' title="' + esc(c.task) + '">' + esc(c.task) + NOTE_BTN + '</td>';
       }
     });
     html += '</tr>';
@@ -745,13 +803,16 @@ let saveNote = null;    // { text, kind: 'ok' | 'bad' | '' }
 function showStatus() {
   const el = document.getElementById('status');
   let html;
-  const tips = ' &middot; double-click a task = done &middot; double-click a label = note';
+  const tips = ' &middot; double-click a task = done &middot; &#9998; or double-click a label = note';
   if (settings.mode === 'guest') html = 'Click a box to type &middot; hold and drag to move' + tips;
   else {
     html = esc(sheetNote || 'Reading your Google Sheet...');
     if (sheet) html += settings.saveUrl ? ' &middot; click to edit &middot; hold and drag to move' + tips
                                         : tips + ' &middot; read only (add a save link in &#9881; to edit)';
   }
+  const miss = missingHours();
+  if (miss.length) html = '<b>Your sheet has no row for ' + esc(miss.length > 3 ? miss.slice(0, 3).join(', ') + ' +' + (miss.length - 3) + ' more' : miss.join(', ')) +
+                          '</b>: add the time in column A to save there (or hide the hour in &#9881;) &middot; ' + html;
   if (saveNote) html = '<b>' + esc(saveNote.text) + '</b> &middot; ' + html;
   el.innerHTML = html;
   el.className = saveNote ? saveNote.kind : '';
@@ -827,6 +888,12 @@ grid.addEventListener('pointerdown', e => {
   const td = cellOf(e.target); if (!td) return;
   const r = Number(td.dataset.r), d = Number(td.dataset.d), f = td.classList.contains('task') ? 'task' : 'label';
   const touch = e.pointerType === 'touch';
+  if (e.target.closest('.nbtn')) {                         // the little ✎ button: open the note
+    e.preventDefault(); lastTap = null; cancelPress();
+    if (touch) swallowTouch = Date.now();
+    openNote(r, d);
+    return;
+  }
   // second click on the same box, quickly: double-click
   if (lastTap && lastTap.r === r && lastTap.d === d && lastTap.f === f && Date.now() - lastTap.t < DOUBLE_MS) {
     lastTap = null; e.preventDefault();
@@ -843,7 +910,7 @@ grid.addEventListener('pointerdown', e => {
 // mouse: don't select text or start typing on press (typing starts on release, or a drag starts)
 grid.addEventListener('mousedown', e => {
   const td = cellOf(e.target);
-  if (td && !typingIn(td)) e.preventDefault();
+  if (td && (!typingIn(td) || e.target.closest('.nbtn'))) e.preventDefault();
 });
 window.addEventListener('pointermove', e => {
   if (drag) { moveDrag(e.clientX, e.clientY); return; }
@@ -1071,7 +1138,9 @@ function saveToSheet(r, d, f, value) {
 }
 
 // Sends one box to your Schedule Saver script. Fails (rejects) if the sheet didn't save it.
-function postEdit(time, d, f, value) {
+function postEdit(hour, d, f, value) {
+  const time = sheet && sheet.src ? sheet.src[hour] : hour;        // the time as it is written in your sheet
+  if (!time) return Promise.reject(new Error('your sheet has no ' + hour + ' row. Type ' + hour + ' in column A of the sheet first'));
   return fetch(settings.saveUrl, {
     method: 'POST',
     body: JSON.stringify({ tab: settings.sheetTab || 'Schedule', time, day: d, field: f, value })
@@ -1145,8 +1214,9 @@ function loadSheet() {
     const parsed = parseTable(resp.table);
     if (!parsed) { finish(false, 'layout'); return; }
     const first = !sheet;
-    applyPending(parsed);
-    sheet = parsed; store.set('sheetCache', sheet);
+    const rows = hourly(parsed);
+    applyPending(rows);
+    sheet = rows; store.set('sheetCache', sheet);
     finish(true);
     if (gridFocused() || drag) redrawWaiting = true;   // don't kick you out of the box you're typing in (or dragging)
     else draw(first);
@@ -1185,13 +1255,19 @@ document.getElementById('gear').onclick = () => {
   document.getElementById('tplStep').style.display = tpl ? '' : 'none';
   if (tpl) document.getElementById('tplLink').href = 'https://docs.google.com/spreadsheets/d/' + tpl + '/copy';
   document.getElementById('panelMsg').textContent = '';
+  const hid = new Set(settings.hidden || []);
+  document.getElementById('hourChips').innerHTML = DEFAULT_SLOTS.map(h =>
+    `<label><input type="checkbox" value="${h}" ${hid.has(h) ? '' : 'checked'}><span>${h}</span></label>`).join('');
   syncPanel();
   panel.classList.add('open');
 };
+document.getElementById('hoursAll').onclick = () => document.querySelectorAll('#hourChips input').forEach(i => i.checked = true);
 panel.addEventListener('change', syncPanel);
 document.getElementById('cancel').onclick = () => panel.classList.remove('open');
 document.getElementById('save').onclick = () => {
   const mode = panel.querySelector('input[name=mode]:checked').value;
+  settings.hidden = [...document.querySelectorAll('#hourChips input')].filter(i => !i.checked).map(i => i.value);
+  store.set('settings', settings);
   if (mode === 'sheet') {
     const id = sheetIdFrom(document.getElementById('sheetLink').value);
     const saveOnly = document.getElementById('saveUrl').value.trim();
@@ -1224,32 +1300,38 @@ document.getElementById('save').onclick = () => {
 // =====================================================================
 
 // ----- The 9 tiers -----
-// A tier comes from how many DIFFERENT tasks you finished this week.
-// "min" = how many different tasks that tier needs.
-// The top tier (PHANTOM) needs at least 12 different tasks AND every task on the list ticked.
+// A tier comes from how many HOURS of work you crossed out this week (1 crossed-out box = 1 hour = 1 point).
+// "min" = hours needed for that tier. Each step needs a bit more than the one before:
+//   1, +2, +3, +4, +5, +6, +7, +8, +9  ->  PHANTOM = 45 hours in one week.
 // Tier names and badges stay secret: only the one you've reached is shown.
-// "ink" = colour of the tier name on the white cards. Rename tiers freely here.
+// "ink" = colour of the tier name on the white cards. Rename tiers or change the hours freely here.
 const TIERS = [
   { name:'Rookie',      min:1,  ink:'#0B0B0D' },
-  { name:'Lookout',     min:2,  ink:'#0B0B0D' },
-  { name:'Lockpick',    min:3,  ink:'#1B5FD0' },
-  { name:'Infiltrator', min:4,  ink:'#1B5FD0' },
-  { name:'Shadow',      min:6,  ink:'#A30D12' },
-  { name:'Ace',         min:8,  ink:'#A30D12' },
-  { name:'Mastermind',  min:10, ink:'#E5141B' },
-  { name:'Legend',      min:11, ink:'#E5141B' },
-  { name:'PHANTOM',     min:12, ink:'#E5141B' }
+  { name:'Lookout',     min:3,  ink:'#0B0B0D' },
+  { name:'Lockpick',    min:6,  ink:'#1B5FD0' },
+  { name:'Infiltrator', min:10, ink:'#1B5FD0' },
+  { name:'Shadow',      min:15, ink:'#A30D12' },
+  { name:'Ace',         min:21, ink:'#A30D12' },
+  { name:'Mastermind',  min:28, ink:'#E5141B' },
+  { name:'Legend',      min:36, ink:'#E5141B' },
+  { name:'PHANTOM',     min:45, ink:'#E5141B' }
 ];
 const TOP_LEVEL = TIERS.length;
 const KEEP_WEEKS = 8;                           // weeks kept for the ranking and the top 10
 const BIG_SIZE = i => Math.round(92 + i * 8);   // badges get bigger with each tier
 
 // 0 = not started yet, 1..9 = Rookie..PHANTOM
-function tierLevel(done, total) {
-  if (done === 0) return 0;
-  if (done >= TIERS[TOP_LEVEL - 1].min && done === total) return TOP_LEVEL;
+function tierLevel(hours) {
   let lv = 0;
-  for (let i = 0; i < TOP_LEVEL - 1; i++) if (done >= TIERS[i].min) lv = i + 1;
+  TIERS.forEach((t, i) => { if (hours >= t.min) lv = i + 1; });
+  return lv;
+}
+// Weeks saved before the hours system: keep the tier they earned with the old rule (different tasks)
+function oldTierLevel(done, total) {
+  if (!done) return 0;
+  if (done >= 12 && done === total) return 9;
+  let lv = 0;
+  [1, 2, 3, 4, 6, 8, 10, 11].forEach((m, i) => { if (done >= m) lv = i + 1; });
   return lv;
 }
 
@@ -1404,8 +1486,18 @@ function weekStats() {
   // finished tasks that are no longer in the schedule stay on the list as done
   set.forEach(k => { if (!tasks.some(t => t.key === k)) tasks.push({ key: k, name: wt[k], times: 0, gone: true }); });
   const doneList = tasks.filter(t => set.has(t.key));
-  return { tasks, set, doneList, done: doneList.length, total: tasks.length };
+  return { tasks, set, doneList, done: doneList.length, total: tasks.length, hours: hoursDone(), planned: hoursPlanned() };
 }
+// Hours crossed out this week (only boxes whose task is still the same)
+function hoursDone() {
+  const sch = current(), o = weekStruck();
+  return Object.keys(o).filter(k => {
+    const [t, d] = k.split('|'), r = sch.slots.indexOf(t);
+    return r >= 0 && normKey(sch.cells[r][Number(d)].task) === o[k];
+  }).length;
+}
+// Hours with a task in them this week
+function hoursPlanned() { let n = 0; current().cells.forEach(row => row.forEach(c => { if ((c.task || '').trim()) n++; })); return n; }
 // Small red tick on every box whose task is ticked this week; line through the boxes you crossed out
 function markDone() {
   const set = tickedSet(), o = weekStruck(), slots = current().slots;
@@ -1436,7 +1528,7 @@ function clearStrikes(key) {                      // un-ticking a task on Progre
   Object.keys(o).forEach(k => { if (o[k] === key) delete o[k]; });
   saveStruck(o);
 }
-function levelNow() { const st = weekStats(); return tierLevel(st.done, st.total); }
+function levelNow() { return tierLevel(hoursDone()); }
 function toggleStrike(r, d) {
   const sch = current(), td = findTd(r, d, 'task'), inp = td && td.querySelector('input');
   const text = (inp ? inp.value : sch.cells[r][d].task).trim().replace(/\s+/g, ' ');
@@ -1452,25 +1544,48 @@ function toggleStrike(r, d) {
   }
   markDone();
   if (td && o[sk]) { td.classList.remove('justStruck'); void td.offsetWidth; td.classList.add('justStruck'); }
+  if (td) floatPoint(td, !!o[sk]);
   renderProgress(false);
   celebrate(before);
+}
+// "+1H" floats up from the box (or "-1H" when you un-cross it)
+function floatPoint(td, plus) {
+  const b = td.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'plus1' + (plus ? '' : ' minus');
+  el.textContent = plus ? '+1H' : '-1H';
+  el.style.left = Math.min(b.right - 24, b.left + b.width / 2) + 'px';
+  el.style.top = (b.top + b.height / 2) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 950);
 }
 
 // ----- Tier-up pop-up -----
 function celebrate(before) { const after = levelNow(); if (after > before) showTierPop(after); }
+// Small card at the bottom right. Clicks go straight through it, and it slides away after 3.5 seconds.
 function showTierPop(level) {
-  const c = TIERS[level - 1], pop = document.getElementById('tierPop');
-  document.getElementById('tpHead').innerHTML = ransom(level === TOP_LEVEL ? 'Top tier!' : 'Tier up!');
-  document.getElementById('tpBadge').innerHTML = badge(level, 176);
+  const c = TIERS[level - 1], pop = document.getElementById('tierPop'), wrap = document.getElementById('tpBadge');
+  document.getElementById('tpHead').textContent = level === TOP_LEVEL ? 'TOP TIER!' : 'TIER UP!';
   document.getElementById('tpName').innerHTML = ransom(c.name);
-  pop.hidden = false; pop.classList.remove('go'); void pop.offsetWidth; pop.classList.add('go');
-  clearTimeout(showTierPop.t); showTierPop.t = setTimeout(hideTierPop, 3500);
+  document.getElementById('tpSub').textContent = level < TOP_LEVEL
+    ? (TIERS[level].min - hoursDone()) + ' more hours to the next tier' : 'Highest tier this week';
+  // badge + little paper shards flying out of it
+  let shards = '';
+  for (let i = 0; i < 10; i++) {
+    const a = i * 36 + rnd(i + level) * 20, dist = 38 + rnd(i * 3 + level) * 22;
+    shards += `<span class="shard${i % 2 ? ' r' : ''}" style="--dx:${f1(Math.cos(ang(a)) * dist)}px;--dy:${f1(Math.sin(ang(a)) * dist)}px;--rot:${Math.round(rnd(i) * 360)}deg"></span>`;
+  }
+  wrap.innerHTML = badge(level, 60) + shards;
+  clearTimeout(showTierPop.t); clearTimeout(showTierPop.t2);
+  pop.hidden = false; pop.classList.remove('go', 'out'); void pop.offsetWidth; pop.classList.add('go');
+  showTierPop.t = setTimeout(() => {
+    pop.classList.add('out');
+    showTierPop.t2 = setTimeout(() => { pop.hidden = true; pop.classList.remove('go', 'out'); }, 350);
+  }, 3500);
 }
-function hideTierPop() { document.getElementById('tierPop').hidden = true; }
-document.getElementById('tierPop').addEventListener('click', hideTierPop);
 function saveWeekRecord(st) {
-  if (!st.total) return;
-  history[weekId()] = { done: st.done, total: st.total, ticked: st.doneList.map(t => t.name) };
+  if (!st.total && !st.hours) return;
+  history[weekId()] = { done: st.done, total: st.total, ticked: st.doneList.map(t => t.name),
+                        hours: st.hours, planned: st.planned, level: tierLevel(st.hours) };
   pruneOld(history); store.set('history', history);
 }
 
@@ -1511,10 +1626,10 @@ function renderProgress(fromTick) {
   document.getElementById('weekRange').textContent = fd(mon) + '  –  ' + fd(sun);
 
   // percentage + plane
-  const p = st.total ? st.done / st.total : 0;
-  const level = tierLevel(st.done, st.total);
+  const p = st.planned ? Math.min(1, st.hours / st.planned) : 0;
+  const level = tierLevel(st.hours);
   document.getElementById('pct').textContent = Math.round(p * 100) + '%';
-  document.getElementById('count').textContent = st.done + ' of ' + st.total + ' task' + (st.total === 1 ? '' : 's');
+  document.getElementById('count').textContent = st.hours + ' of ' + st.planned + ' planned hour' + (st.planned === 1 ? '' : 's') + ' crossed out';
   flyTo(p, 0.75 + level * 0.085);
 
   // badge + tier name (only the one you've reached)
@@ -1535,16 +1650,13 @@ function renderProgress(fromTick) {
   }
 
   // what's needed for the next tier (its name stays a secret)
-  const topMin = TIERS[TOP_LEVEL - 1].min;
   let hint;
-  if (!st.total) hint = 'Add tasks to this week\'s schedule to start.';
-  else if (level === TOP_LEVEL) hint = 'Every task done. See you next week!';
-  else if (level < TOP_LEVEL - 1) {
-    const need = TIERS[level].min - st.done;
-    hint = `${need} more different task${need > 1 ? 's' : ''} to unlock the next tier`;
+  if (!st.planned && !st.hours) hint = 'Add tasks to this week\'s schedule to start.';
+  else if (level === TOP_LEVEL) hint = 'Highest tier reached. See you next week!';
+  else {
+    const need = TIERS[level].min - st.hours;
+    hint = `Cross out ${need} more hour${need > 1 ? 's' : ''} to unlock the next tier`;
   }
-  else if (st.total >= topMin) hint = `Finish the last ${st.total - st.done} task${st.total - st.done > 1 ? 's' : ''} to unlock the final tier`;
-  else hint = `The final tier needs at least ${topMin} different tasks in a week`;
   document.getElementById('hint').textContent = hint;
 
   // checklist
@@ -1577,18 +1689,21 @@ document.getElementById('plist').addEventListener('change', e => {
 function drawWeeks(st) {
   const rows = [];
   for (let a = 0; a < KEEP_WEEKS; a++) {
-    const r = a === 0 ? { done: st.done, total: st.total } : history[weekId(a)];
-    if (r && r.total) rows.push({ ago: a, done: r.done, total: r.total, level: tierLevel(r.done, r.total) });
+    const r = a === 0 ? { done: st.done, total: st.total, hours: st.hours, planned: st.planned, level: tierLevel(st.hours) } : history[weekId(a)];
+    if (r && (r.total || r.hours))
+      rows.push({ ago: a, done: r.done, total: r.total, hours: r.hours, planned: r.planned,
+                  level: r.level != null ? r.level : oldTierLevel(r.done, r.total) });
   }
-  if (sortBest) rows.sort((x, y) => y.level - x.level || y.done - x.done || x.ago - y.ago);
+  if (sortBest) rows.sort((x, y) => y.level - x.level || (y.hours || 0) - (x.hours || 0) || x.ago - y.ago);
   let html = rows.map((r, k) => {
     const c = r.level ? TIERS[r.level - 1] : null;
     const when = r.ago === 0 ? 'This week (so far)' : r.ago === 1 ? 'Last week'
                : 'Week of ' + weekStart(r.ago).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    const pct = r.total ? Math.round(r.done / r.total * 100) : 0;
+    const right = r.hours != null ? `${r.hours} h crossed out${r.planned ? `<br>of ${r.planned} planned` : ''}`
+                                  : `${r.done} of ${r.total} tasks<br>${r.total ? Math.round(r.done / r.total * 100) : 0}%`;
     return `<div class="wk ${r.ago === 0 ? 'thisweek' : ''}">${sortBest ? `<span class="pos">${k + 1}</span>` : ''}${r.level ? badge(r.level, 34) : EMPTY_BADGE(34)}
       <div><div class="tier serif" style="color:${c ? c.ink : '#8A93A0'}">${c ? c.name : 'Not started'}</div><div class="when">${when}</div></div>
-      <div class="right">${r.done} of ${r.total} tasks<br>${pct}%</div></div>`;
+      <div class="right">${right}</div></div>`;
   }).join('');
   if (rows.length <= 1) html += `<div class="muted" style="margin-top:6px">Past weeks appear here as the weeks go by. Only the last ${KEEP_WEEKS} weeks are kept.</div>`;
   document.getElementById('weeks').innerHTML = html;
