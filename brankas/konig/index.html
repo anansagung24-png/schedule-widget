@@ -143,6 +143,7 @@ thead th{font-weight:600;color:var(--mut);font-size:13px}
       <tr><th>Pintu, pelat depan</th><td>3 cm</td></tr>
       <tr><th>Pintu, sumbat belakang</th><td>5 cm</td></tr>
       <tr><th>Pintu total</th><td>8 cm</td></tr>
+      <tr><th>Sisi pelat pintu dan rangka</th><td>miring 10°</td></tr>
       <tr><th>Engsel menonjol dari depan</th><td>29 mm</td></tr>
     </tbody>
   </table>
@@ -180,7 +181,7 @@ thead th{font-weight:600;color:var(--mut);font-size:13px}
   <p class="cap">Pilih komponen lewat menu di bawah model (Dial = kombinasi). Tanda * = perkiraan dari foto produk, karena supplier tidak memberi ukuran. Kunci LS-620 punya silinder 5, 6 atau 7 cm di dalam pintu.</p>
 
   <h2>Cara pintu menutup</h2>
-  <p>Pintu 8 cm bertingkat mengikuti rangka. Pelat depan 26.5 × 40.5 × 3 cm masuk rata ke rangka, sumbat 23.5 × 37.5 × 5 cm masuk melewati tepi 1.5 cm, lalu berhenti di tepi dalam 1 cm sebelum ruang pakai. Dua baut keluar dari sumbat ke dinding kiri.</p>
+  <p>Pintu 8 cm bertingkat mengikuti rangka. Pelat depan 26.5 × 40.5 × 3 cm masuk rata ke rangka, dengan sisi miring 10° supaya menekan rapat saat ditutup, sumbat 23.5 × 37.5 × 5 cm masuk melewati tepi 1.5 cm, lalu berhenti di tepi dalam 1 cm sebelum ruang pakai. Dua baut keluar dari sumbat ke dinding kiri.</p>
 
   <h2>Dibaca dari sketsa</h2>
   <ul>
@@ -214,6 +215,7 @@ const start = () => {
     lip2: 1.5,                      // "Bibir 2": lebar tepi tengah (tempat sumbat pintu)
     lip1: 1,                        // "Bibir 1": lebar tepi dalam
     plate: 3, plug: 5,              // tebal pelat depan pintu, tebal sumbat pintu
+    taper: 10,                      // revisi: sisi pelat depan pintu dan lubang rangka miring 10 derajat
     gap: 0.15,                      // celah di sekeliling pintu
     corner: 0,                      // lengkungan sudut bodi (0 = kotak tajam)
     boltR: 1.25, boltY: 4.3, throw: 2.3, // baut Ø2.5: jari-jari, jarak dari tengah, seberapa jauh keluar
@@ -300,6 +302,12 @@ const start = () => {
     for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 64, 0); x.stroke(); }
   });
   hatch.wrapS = hatch.wrapT = THREE.RepeatWrapping;
+  const hatch2 = canvasTex(64, 64, x => {         // arsiran arah sebaliknya untuk pintu, supaya beda dari bodi
+    x.fillStyle = '#cfd9e8'; x.fillRect(0, 0, 64, 64);
+    x.strokeStyle = '#2c2c2c'; x.lineWidth = 3;
+    for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); }
+  });
+  hatch2.wrapS = hatch2.wrapT = THREE.RepeatWrapping;
   const knurl = canvasTex(64, 4, x => { for (let i = 0; i < 64; i++) { x.fillStyle = i % 8 < 4 ? '#d4d8dc' : '#5e636a'; x.fillRect(i, 0, 1, 4); } });
   knurl.wrapS = THREE.RepeatWrapping; knurl.repeat.set(10, 1);
   const dialFace = canvasTex(512, 512, x => {
@@ -325,7 +333,8 @@ const start = () => {
     face: new THREE.MeshStandardMaterial({ map: dialFace, metalness: 0.4, roughness: 0.45 }),
     hinge: new THREE.MeshStandardMaterial({ color: 0x5a5d62, metalness: 0.75, roughness: 0.55, map: speckle }),
     pin: new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 1, roughness: 0.25 }),
-    cut: new THREE.MeshStandardMaterial({ map: hatch, roughness: 0.9 })
+    cut: new THREE.MeshStandardMaterial({ map: hatch, roughness: 0.9 }),
+    cut2: new THREE.MeshStandardMaterial({ map: hatch2, roughness: 0.9 })
   };
 
   // ---------- 4. ALAT BANTU ----------
@@ -345,10 +354,29 @@ const start = () => {
   };
   const hole = (w, h) => { const p = new THREE.Path(); p.moveTo(-w / 2, -h / 2); p.lineTo(w / 2, -h / 2); p.lineTo(w / 2, h / 2); p.lineTo(-w / 2, h / 2); return p; };
   // Kotak untuk mode Potongan: sisi kanannya (yang terpotong) diberi arsiran
-  const cutBox = (parent, w, h, d, x, y, z, mat = M.paint) => {
+  const cutBox = (parent, w, h, d, x, y, z, mat = M.paint, cm = M.cut) => {
     const geo = new THREE.BoxGeometry(w, h, d), p = geo.attributes.position, uv = geo.attributes.uv;
     for (let i = 0; i < 4; i++) uv.setXY(i, (p.getZ(i) + z) / 3, (p.getY(i) + y) / 3);
-    return add(parent, geo, [M.cut, mat, mat, mat, mat, mat], x, y, z);
+    return add(parent, geo, [cm, mat, mat, mat, mat, mat], x, y, z);
+  };
+  // Miringkan sisi: titik-titik di muka belakang kotak digeser sejauh TAPER, muka depan tetap
+  const TAPER = S.plate * Math.tan(S.taper * Math.PI / 180);   // 3 cm x tan 10° = 0.53 cm
+  const slant = (geo, moves) => {
+    geo.computeBoundingBox(); const b = geo.boundingBox, p = geo.attributes.position, e = 1e-4;
+    for (let i = 0; i < p.count; i++) {
+      if (p.getZ(i) > b.min.z + e) continue;
+      const x = p.getX(i), y = p.getY(i);
+      if (moves['+x'] && Math.abs(x - b.max.x) < e) p.setX(i, x + moves['+x']);
+      if (moves['-x'] && Math.abs(x - b.min.x) < e) p.setX(i, x + moves['-x']);
+      if (moves['+y'] && Math.abs(y - b.max.y) < e) p.setY(i, y + moves['+y']);
+      if (moves['-y'] && Math.abs(y - b.min.y) < e) p.setY(i, y + moves['-y']);
+    }
+    p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+  };
+  const cutBoxS = (parent, w, h, d, x, y, z, moves, mat = M.paint, cm = M.cut) => {
+    const geo = slant(new THREE.BoxGeometry(w, h, d), moves), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < 4; i++) uv.setXY(i, (p.getZ(i) + z) / 3, (p.getY(i) + y) / 3);
+    return add(parent, geo, [cm, mat, mat, mat, mat, mat], x, y, z);
   };
 
   // ---------- 5. BODI: dinding belakang, ruang pakai, ruang sumbat, rangka depan ----------
@@ -362,8 +390,12 @@ const start = () => {
   slab(0, 0, BACK, ZB);                    // dinding belakang 5.5
   slab(S.iW, S.iH, S.iD, zCav);            // dinding di sekeliling ruang pakai 35.5 x 21.5
   slab(PW, PH, S.plug, zPlug);             // dinding di sekeliling lubang sumbat 37.5 x 23.5
-  slab(FW, FH, S.plate, zFrame);           // rangka depan di sekeliling 40.5 x 26.5
   const zc = zCav + S.iD / 2, zt = zPlug + S.plug / 2, zfr = zFrame + S.plate / 2;
+  const T = TAPER;                         // rangka depan 40.5 x 26.5 di muka, menyempit 10° ke belakang
+  add(full, slant(new THREE.BoxGeometry(S.W, S.lip3, S.plate), { '-y': -T }), M.paint, 0, S.H - S.lip3 / 2, zfr);
+  add(full, slant(new THREE.BoxGeometry(S.W, S.lip3, S.plate), { '+y': T }), M.paint, 0, S.lip3 / 2, zfr);
+  add(full, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '+x': T, '+y': -T, '-y': T }), M.paint, -S.W / 2 + S.lip3 / 2, MY, zfr);
+  add(full, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '-x': -T, '+y': -T, '-y': T }), M.paint, S.W / 2 - S.lip3 / 2, MY, zfr);
   add(full, new THREE.BoxGeometry(S.iW - 0.06, S.iH - 0.06, S.iD - 0.04), M.felt, 0, MY, zc).castShadow = false;
 
   const hx = S.W / 2, cx = -S.W / 4;       // potongan: hanya setengah kiri
@@ -375,9 +407,9 @@ const start = () => {
   cutBox(half, hx, wt, S.plug, cx, S.H - wt / 2, zt);
   cutBox(half, hx, wt, S.plug, cx, wt / 2, zt);
   add(half, new THREE.BoxGeometry((S.W - PW) / 2, PH, S.plug), M.paint, -S.W / 2 + (S.W - PW) / 4, MY, zt);
-  cutBox(half, hx, S.lip3, S.plate, cx, S.H - S.lip3 / 2, zfr);
-  cutBox(half, hx, S.lip3, S.plate, cx, S.lip3 / 2, zfr);
-  add(half, new THREE.BoxGeometry(S.lip3, FH, S.plate), M.paint, -S.W / 2 + S.lip3 / 2, MY, zfr);
+  cutBoxS(half, hx, S.lip3, S.plate, cx, S.H - S.lip3 / 2, zfr, { '-y': -T });
+  cutBoxS(half, hx, S.lip3, S.plate, cx, S.lip3 / 2, zfr, { '+y': T });
+  add(half, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '+x': T, '+y': -T, '-y': T }), M.paint, -S.W / 2 + S.lip3 / 2, MY, zfr);
   add(half, new THREE.BoxGeometry(S.iW / 2 - 0.03, S.iH - 0.06, S.iD - 0.04), M.felt, -S.iW / 4 + 0.015, MY, zc).castShadow = false;
 
   const zBolt = zPlug + S.plug / 2;
@@ -391,12 +423,12 @@ const start = () => {
   const door = new THREE.Group(); door.position.set(-XP, 0, -ZP); pivot.add(door);
   const doorFull = new THREE.Group(), doorHalf = new THREE.Group(); door.add(doorFull, doorHalf);
   const g = S.gap, zBack = zPlug;
-  add(doorFull, rbox(FW - 2 * g, FH - 2 * g, S.plate), M.paint, 0, MY, zfr);             // pelat depan 3 cm
+  add(doorFull, slant(new THREE.BoxGeometry(FW - 2 * g, FH - 2 * g, S.plate), { '+x': -T, '-x': T, '+y': -T, '-y': T }), M.paint, 0, MY, zfr); // pelat depan 3 cm, sisi miring 10°
   add(doorFull, rbox(PW - 2 * g, PH - 2 * g, S.plug), M.paint, 0, MY, zt);               // sumbat 5 cm
   add(doorFull, rbox(S.iW - 0.8, S.iH - 0.8, 0.3), M.steel, 0, MY, zBack - 0.15);        // tutup kunci
-  cutBox(doorHalf, (FW - 2 * g) / 2, FH - 2 * g, S.plate, -(FW - 2 * g) / 4, MY, zfr);
-  cutBox(doorHalf, (PW - 2 * g) / 2, PH - 2 * g, S.plug, -(PW - 2 * g) / 4, MY, zt);
-  cutBox(doorHalf, (S.iW - 0.8) / 2, S.iH - 0.8, 0.3, -(S.iW - 0.8) / 4, MY, zBack - 0.15, M.steel);
+  cutBoxS(doorHalf, (FW - 2 * g) / 2, FH - 2 * g, S.plate, -(FW - 2 * g) / 4, MY, zfr, { '-x': T, '+y': -T, '-y': T }, M.paint, M.cut2);
+  cutBox(doorHalf, (PW - 2 * g) / 2, PH - 2 * g, S.plug, -(PW - 2 * g) / 4, MY, zt, M.paint, M.cut2);
+  cutBox(doorHalf, (S.iW - 0.8) / 2, S.iH - 0.8, 0.3, -(S.iW - 0.8) / 4, MY, zBack - 0.15, M.steel, M.cut2);
   for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(sx < 0 ? door : doorFull, cylZ(0.45, 0.25, 20), M.chrome, sx * (S.iW / 2 - 1.6), MY + sy * (S.iH / 2 - 1.6), zBack - 0.42);
 
   // ---------- 6b. ENGSEL LAS MODEL BLOK, panjang total 6 cm ----------
@@ -586,6 +618,7 @@ const start = () => {
   dim(thick, V(X0, S.H - S.lip3 - S.lip2, zt), V(X0, S.H - S.lip3, zt), `Bibir 2: ${S.lip2} cm`, 'tk');
   dim(thick, V(X0, wc - S.lip1, zPlug - 2), V(X0, wc, zPlug - 2), `Bibir 1: ${S.lip1} cm`, 'tk');
   dim(thick, V(-S.W / 2, MY + 8, ZF + 0.3), V(-S.iW / 2, MY + 8, ZF + 0.3), `Samping ${WALL} cm`, 'tk');
+  tag(thick, `Miring ${S.taper}°`, V(X0, S.H - S.lip3, ZF + 2.5), 'tk');
   dim(doorDims, V(X0, 23, zFrame), V(X0, 23, ZF), `Pelat ${S.plate} cm`, 'tkd');
   dim(doorDims, V(X0, 18, zPlug), V(X0, 18, zFrame), `Sumbat ${S.plug} cm`, 'tkd');
   dim(doorDims, V(X0, 12.5, zPlug), V(X0, 12.5, ZF), `Pintu ${DOOR} cm`, 'tkd');
