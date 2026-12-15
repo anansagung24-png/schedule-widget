@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STAGG Konig Size 1–6</title>
+<meta name="claude:search" content="Interactive 3D model of the STAGG KONIG fire-proof safe in six sizes, built to scale from factory drawings. Pick a size to open the door, throw the bolts, see a cutaway of every wall thickness and swap the dial, lock, handle and hinge for supplier parts, or view all six side by side next to a 166 cm person and a 70 cm table. Product spec viewer, brankas tahan api, Three.js safe configurator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product spec viewer for the STAGG team
+   IDEA the factory drawing sheets for all six KONIG sizes, turned into safes you can turn in your hand
+   PICTURE one safe in 3D at a time, to scale, with door, bolts, shelves, inner locker and a cutaway; or all six side by side next to a person and a table
+   COLOUR STAGG FORCE: #F5F5F7 grey ground, white cards, ink #1D1D1F, STAGG Biru #1F6DD6 as the one accent
+   TYPE Nunito Sans 800 / 400, FORCE wordmark in bold italic
+   LAYOUT laptop: model fills the left, size picker and spec sheet column right; phone: title, sizes, model, controls, spec */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--stage:#f5f5f7;--acc:#1f6dd6;--onacc:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000000;--ink:#f5f5f7;--mut:#8e8e93;--line:#38383a;--stage:#1c1c1e;--acc:#4a8fea;--onacc:#ffffff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000000;--ink:#f5f5f7;--mut:#8e8e93;--line:#38383a;--stage:#1c1c1e;--acc:#4a8fea;--onacc:#ffffff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Nunito Sans",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stage top" "stage spec";height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<i id="probe" hidden style="color:var(--acc)"></i>
+<main class="app">
+
+<style>
+.top{grid-area:top;padding:28px 24px 16px;border-left:1px solid var(--line);background:var(--stage)}
+.top h1{font-size:34px;font-weight:800}
+.brand{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;color:var(--ink)}
+.brand svg{display:block;flex:none;height:20px;width:102px}
+.brand span{font-weight:800;font-style:italic;font-size:13px;letter-spacing:.28em;color:var(--acc)}
+.sub{margin:10px 0 0;color:var(--mut);font-size:16px}
+.sizelab{margin:18px 0 8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sizes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:6px}
+.sizes button{height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.sizes button:hover{border-color:var(--ink)}
+.sizes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.sizes button:disabled{opacity:.5;cursor:default}
+.sizes button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<header class="top">
+  <div class="brand" role="img" aria-label="STAGG FORCE"><svg viewBox="0 0 1523 298" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M804 229 838 296 931 296 896 229ZM775 0 700 0 546 293 545 297 638 296 738 98 766 154 856 154ZM44 0 32 13 4 40 0 46 0 138 45 183 208 182 214 187 215 190 215 214 213 217 208 221 88 221 84 218 82 214 82 197 0 197 0 252 44 296 97 297 249 297 250 296 261 286 294 253 295 252 296 161 295 158 293 155 252 114 251 113 88 113 84 109 81 106 82 82 83 79 87 76 91 74 207 75 210 76 213 79 213 94 296 94 296 45 252 1 249 0ZM1478 0 1272 0 1229 44 1228 47 1228 254 1254 278 1262 288 1270 294 1276 297 1479 297 1501 275 1511 266 1520 257 1523 252 1523 121 1522 120 1363 120 1363 187 1442 187 1443 201 1442 216 1440 218 1311 218 1312 77 1440 77 1441 79 1441 102 1523 102 1523 44 1504 24ZM1170 0 964 0 921 43 919 46 920 254 944 276 956 289 961 294 967 297 1171 297 1215 252 1216 122 1214 120 1055 120 1055 187 1134 187 1134 197 1134 212 1134 216 1132 218 1003 218 1003 77 1131 77 1134 80 1134 102 1216 102 1216 46 1194 24ZM283 0 326 79 425 79 425 298 506 298 506 79 604 79 648 0Z"/><path style="fill:var(--acc)" d="M724 218 724 219 893 220 861 163 745 163Z"/></svg><span>FORCE</span></div>
+  <h1 id="title">STAGG KONIG, Size 1</h1>
+  <p class="sub">Brankas tahan api, dibuat 3D dari gambar pabrik. Semua bagian sesuai skala dalam sentimeter.</p>
+  <p class="sizelab" id="sizelab">Pilih size</p>
+  <div class="sizes" role="group" aria-labelledby="sizelab">
+    <button type="button" data-size="1" aria-pressed="true">1</button>
+    <button type="button" data-size="2" aria-pressed="false">2</button>
+    <button type="button" data-size="3" aria-pressed="false">3</button>
+    <button type="button" data-size="4" aria-pressed="false">4</button>
+    <button type="button" data-size="5" aria-pressed="false">5</button>
+    <button type="button" data-size="6" aria-pressed="false">6</button>
+    <button type="button" data-size="0" aria-pressed="false">Semua</button>
+  </div>
+</header>
+
+<style>
+.stage{grid-area:stage;display:flex;flex-direction:column;background:var(--stage)}
+#view{position:relative;flex:1;overflow:hidden;min-height:360px}
+#view canvas{display:block;touch-action:none}
+.labels{position:absolute;inset:0;pointer-events:none}
+.load,.hint{position:absolute;left:16px;margin:0;color:var(--mut);font-size:14px}
+.load{top:50%;transform:translateY(-50%);width:calc(100% - 32px);text-align:center;font-size:16px}
+.hint{top:12px}
+.dim{font:700 13px/1 "Nunito Sans",system-ui,sans-serif;padding:4px 7px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);white-space:nowrap}
+.dim.in{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.dim.tk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dim.sz{font-size:14px;font-weight:800}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Nunito Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.main{font-weight:800;background:var(--acc);border-color:var(--acc);color:var(--onacc);min-width:124px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sws{display:flex;gap:6px;margin-left:auto;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--line);background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 4px var(--bg)}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.parts select{height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:500 16px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.parts select:hover{border-color:var(--ink)}
+.parts select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:600px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="stage" aria-label="Model 3D brankas">
+  <div id="view"><p id="load" class="load">Memuat model 3D…</p><p class="hint">Geser untuk memutar, cubit atau scroll untuk zoom</p></div>
+  <div class="bar">
+    <button id="bDoor" class="btn main" type="button">Buka pintu</button>
+    <button id="bBolt" class="btn" type="button" aria-pressed="true">Baut</button>
+    <button id="bDim" class="btn" type="button" aria-pressed="true">Ukuran</button>
+    <button id="bCut" class="btn" type="button" aria-pressed="false">Potongan</button>
+    <button id="bHome" class="btn" type="button">Reset</button>
+    <div class="sws" id="sws" role="group" aria-label="Warna bodi"></div>
+    <div class="parts" role="group" aria-label="Komponen">
+      <select id="p_dial" aria-label="Kombinasi (dial)"><option value="gambar">Dial: gambar</option><option value="ls511">Dial: LS-511</option></select>
+      <select id="p_key" aria-label="Kunci"><option value="gambar">Kunci: gambar</option><option value="ls620">Kunci: LS-620</option></select>
+      <select id="p_handle" aria-label="Handle"><option value="gambar">Handle: gambar</option><option value="segitiga">Handle: segitiga</option></select>
+      <select id="p_hinge" aria-label="Engsel"><option value="sampel">Engsel: 6 cm</option><option value="h10">Engsel: 10 cm</option></select>
+    </div>
+  </div>
+</section>
+
+<style>
+.spec{grid-area:spec;overflow:auto;padding:8px 24px 28px;border-left:1px solid var(--line);background:var(--stage)}
+.spec h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:26px 0 10px}
+.spec .scroll{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+.spec tbody tr:last-child th,.spec tbody tr:last-child td{border-bottom:0}
+.spec p{margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child{text-align:left;font-weight:700;white-space:normal}
+thead th{font-weight:600;color:var(--mut);font-size:13px}
+.cap{margin-top:8px!important;color:var(--mut);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px!important;font-size:14px;color:var(--mut)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key b{font:700 13px/1 "Nunito Sans",system-ui,sans-serif;padding:4px 8px;border-radius:999px;border:1px solid var(--ink);color:var(--ink)}
+.key b.in{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.key b.tk{background:var(--ink);color:var(--bg)}
+.spec ul{margin:0;padding-left:18px}
+.spec li{margin:0 0 8px}
+@media (max-width:899px){
+  .app{display:block;height:auto}
+  .top{border:0;padding:18px 16px 14px}
+  .brand{margin-bottom:12px}
+  .top h1{font-size:30px}
+  .stage{height:min(84svh,780px);min-height:600px}
+  .spec{border:0;padding:4px 16px 32px}
+}
+</style>
+<aside class="spec" id="spec" aria-live="polite"></aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const view = $('view'), note = $('load');
+
+// ---------- 0. UKURAN DARI GAMBAR PABRIK (cm). Ubah angka, muat ulang, model ikut berubah. ----------
+// T = tinggi, L = lebar, D = dalam (kedalaman). Dibaca dari gambar KONIG Size 1 sampai 6 (P1).
+const SZ = {
+  1: { W: 46.5, H: 32.5, D: 37.5,   // Luar: L (lebar) x T (tinggi) x D (dalam)
+       iW: 35.5, iH: 21.5, iD: 26,  // Ruang pakai (dalam)
+       back: 3.5,                   // dinding belakang, dari tampak atas dan samping
+       dialX: 3.8, dialY: 19.8,     // tengah dial: x dari tengah pintu, y dari lantai
+       bolts: [4.3, -4.3],          // baut: jarak dari tengah tinggi brankas
+       shelves: [20.8],             // rak: tinggi bawah rak dari lantai luar
+       locker: 0 },                 // locker dalam: tinggi (0 = tidak ada)
+  2: { W: 32.5, H: 46.5, D: 37.5, iW: 21.5, iH: 35.5, iD: 26, back: 3.5,
+       dialX: 6.6, dialY: 26.8, bolts: [10.7, -9.4], shelves: [33.5], locker: 0 },
+  3: { W: 48, H: 58, D: 46.5, iW: 37, iH: 47, iD: 33.5, back: 5,
+       dialX: 5.6, dialY: 32.6, bolts: [10, -10], shelves: [35.5], locker: 15, lockKeyY: 17.4 },
+  4: { W: 56, H: 65.5, D: 48.5, iW: 45, iH: 54.5, iD: 35.5, back: 5,
+       dialX: 4.2, dialY: 36.3, bolts: [10.1, -10], shelves: [39.3], locker: 15, lockKeyY: 16.7 },
+  5: { W: 56, H: 83, D: 48.5, iW: 45, iH: 72, iD: 35.5, back: 5,
+       dialX: 6.8, dialY: 45.1, bolts: [20, 0, -20], shelves: [49], locker: 15, lockKeyY: 16.7 },
+  6: { W: 56, H: 117, D: 48.5, iW: 45, iH: 106, iD: 35.5, back: 5,   // spek menulis D 34.5 dan L dalam 55: salah ketik, lihat catatan
+       dialX: 6.8, dialY: 64.6, bolts: [40, 20, 0, -20, -40], shelves: [48.9, 80.25], locker: 15, lockKeyY: 16.7 }
+};
+// Sama untuk semua ukuran
+const COMMON = {
+  lip3: 3,               // "Bibir 3": lebar rangka depan
+  lip2: 1.5,             // "Bibir 2": lebar tepi tengah (tempat sumbat pintu)
+  lip1: 1,               // "Bibir 1": lebar tepi dalam
+  plate: 3, plug: 5,     // tebal pelat depan pintu, tebal sumbat pintu
+  taper: 10,             // sisi pelat depan pintu dan lubang rangka miring 10 derajat (revisi Size 1)
+  gap: 0.15,             // celah di sekeliling pintu
+  corner: 0,             // lengkungan sudut bodi (0 = kotak tajam)
+  boltR: 1.25, throw: 2.3, // baut Ø2.5: jari-jari, seberapa jauh keluar
+  hingeLen: 6, hingeFromEdge: 7.1, // engsel 6 cm, titik tengahnya 7.1 cm dari atas dan bawah
+  handleToDial: 13.5, dialToKey: 8.9, handleBelowDial: 3.5 // jarak di gambar pintu depan
+};
+// Hitung semua ukuran turunan dari angka di atas
+const derive = n => {
+  const s = { ...COMMON, ...SZ[n], n };
+  s.WALL = s.lip1 + s.lip2 + s.lip3;                        // tebal dinding total: 5.5
+  s.FW = s.W - 2 * s.lip3; s.FH = s.H - 2 * s.lip3;         // lubang rangka
+  s.PW = s.FW - 2 * s.lip2; s.PH = s.FH - 2 * s.lip2;       // lubang sumbat
+  s.DOOR = s.plate + s.plug;                                // pintu total: 8
+  s.handleX = s.dialX - s.handleToDial; s.handleY = s.dialY - s.handleBelowDial;
+  s.keyX = s.dialX; s.keyY = s.dialY - s.dialToKey;
+  s.hingeY = s.H / 2 - s.hingeFromEdge;                     // engsel: jarak dari tengah tinggi
+  s.vol = s.iW * s.iH * s.iD / 1000;                        // isi ruang dalam, liter
+  return s;
+};
+const f1 = v => String(Math.round(v * 10) / 10);
+
+// ---------- CATATAN PER UKURAN (tampil di panel kanan) ----------
+const NOTES = {
+  1: ['Lembar spek menulis dinding belakang 5 cm, tapi tampak atas dan samping menunjukkan 3.5 cm. 3.5 + 26 + 8 = 37.5 cocok dengan D luar, jadi model memakai 3.5 cm.'],
+  2: ['Lembar spek menulis dinding belakang 5 cm, tapi tampak atas dan samping menunjukkan 3.5 cm. 3.5 + 26 + 8 = 37.5 cocok dengan D luar, jadi model memakai 3.5 cm.',
+      'Baut di gambar tidak persis simetris (10.7 cm di atas tengah, 9.4 cm di bawah). Model mengikuti gambar.'],
+  3: ['Angka spek dan gambar cocok: 5 + 33.5 + 8 = 46.5.'],
+  4: ['Label tampak samping pintu tertulis "L 30" dan "L 50". Maksudnya pelat 3 cm dan sumbat 5 cm seperti ukuran lain.'],
+  5: ['Gambar menunjukkan 3 baut, sedangkan daftar From STAGG menulis Bolt 2 pcs. Model mengikuti gambar.'],
+  6: ['Spek menulis D luar 34.5 dan L dalam 55. Itu tidak mungkin (D luar lebih kecil dari D dalam, dinding samping jadi 0.5 cm). Tampak atas dan samping menunjukkan D luar 48.5 dan L dalam 45, sama dengan Size 4 dan 5. Model memakai 48.5 dan 45.',
+      'Gambar menunjukkan 5 baut, sedangkan daftar From STAGG menulis Bolt 2 pcs. Model mengikuti gambar.']
+};
+
+// ---------- PANEL SPESIFIKASI ----------
+const spec = $('spec');
+const row = (th, ...tds) => `<tr><th>${th}</th>${tds.map(t => `<td>${t}</td>`).join('')}</tr>`;
+const card = (head, rows) => `<div class="scroll"><table>${head ? `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.join('')}</tbody></table></div>`;
+const KOMPONEN = `<h2>Komponen</h2>${card(null, [row('Kombinasi LS-511', 'Ø6.5 cm*'), row('Kunci LS-620', 'ring Ø3.8 cm*'), row('Handle segitiga', 'Ø10 cm*'), row('Engsel 10 cm', 'blok 10 cm*')])}
+  <p class="cap">Pilih komponen lewat menu di bawah model (Dial = kombinasi). Tanda * = perkiraan dari foto produk, karena supplier tidak memberi ukuran. Kunci LS-620 punya silinder 5, 6 atau 7 cm di dalam pintu.</p>`;
+const renderSpec = n => {
+  if (!n) {
+    const all = [1, 2, 3, 4, 5, 6].map(derive);
+    spec.innerHTML = `<h2>Luar, cm</h2>${card(['', 'T', 'L', 'D'], all.map(s => row('Size ' + s.n, f1(s.H), f1(s.W), f1(s.D))))}
+      <h2>Dalam, cm</h2>${card(['', 'T', 'L', 'D', 'Liter'], all.map(s => row('Size ' + s.n, f1(s.iH), f1(s.iW), f1(s.iD), '±' + Math.round(s.vol))))}
+      <h2>Isi</h2>${card(['', 'Baut', 'Rak', 'Locker'], all.map(s => row('Size ' + s.n, s.bolts.length, s.shelves.length, s.locker ? 'Ya' : '–')))}
+      <p class="cap">Tinggi orang 166 cm (tinggi badan standar Indonesia) dan meja 70 cm, sama seperti lembar KONIG All Size. Semua ukuran memakai dinding 5.5 cm dan pintu 8 cm. Pilih nomor di atas untuk membuka satu brankas.</p>
+      <h2>Catatan gambar</h2><ul>${[1, 2, 4, 5, 6].map(k => `<li><b>Size ${k}:</b> ${NOTES[k].join(' ')}</li>`).join('')}</ul>`;
+    return;
+  }
+  const s = derive(n), nb = s.bolts.length;
+  const shelfTxt = s.shelves.map(y => f1(y)).join(' dan ');
+  spec.innerHTML = `<h2>Dimensi</h2>${card(['', 'T', 'L', 'D'], [row('Luar, cm', f1(s.H), f1(s.W), f1(s.D)), row('Dalam, cm', f1(s.iH), f1(s.iW), f1(s.iD))])}
+    <p class="cap">T tinggi, L lebar, D dalam (kedalaman). Isi ruang dalam sekitar ${Math.round(s.vol)} liter${s.locker ? ', termasuk locker dalam' : ''}.</p>
+    <h2>Ketebalan</h2>${card(null, [
+      row('Dinding atas, bawah, kiri, kanan', f1(s.WALL) + ' cm'), row('Dinding belakang', f1(s.back) + ' cm'),
+      row('Rangka depan (Bibir 3)', s.lip3 + ' cm'), row('Tepi tengah (Bibir 2)', s.lip2 + ' cm'), row('Tepi dalam (Bibir 1)', s.lip1 + ' cm'),
+      row('Pintu, pelat depan', s.plate + ' cm'), row('Pintu, sumbat belakang', s.plug + ' cm'), row('Pintu total', s.DOOR + ' cm'),
+      row('Sisi pelat pintu dan rangka', 'miring ' + s.taper + '°'), row('Engsel menonjol dari depan', '29 mm')])}
+    <p class="cap">Dinding belakang = D luar − D dalam − pintu: ${f1(s.D)} − ${f1(s.iD)} − ${s.DOOR} = ${f1(s.back)} cm. Tekan Potongan untuk melihat semua ketebalan langsung di model.</p>
+    <p class="key"><span><b>L ${f1(s.W)} cm</b> ukuran luar</span><span><b class="in">Dalam L ${f1(s.iW)}</b> saat pintu dibuka</span><span><b class="tk">Atas ${f1(s.WALL)} cm</b> ketebalan, mode Potongan</span></p>
+    <h2>Isi brankas</h2>${card(null, [
+      row('Rak', s.shelves.length + ' buah, tebal 1 cm'), row('Tinggi rak dari lantai', shelfTxt + ' cm'),
+      row('Locker dalam', s.locker ? s.locker + ' cm, berkunci' : 'Tidak ada'),
+      row('Baut Ø2.5 cm', nb + ' buah'), row('Baut mati sisi engsel', nb + ' buah')])}
+    <h2>Spesifikasi</h2>${card(null, [row('Engsel', '6 cm, 2 buah'), row('Kunci mekanis', 'Dimple key'), row('Master key', 'Ya'), row('Pelindung intip dial', 'Ya'), row('Fire seal', 'Tidak'), row('Auto lock', 'Tidak'), row('Pintu sloped armour', 'Tidak')])}
+    ${KOMPONEN}
+    <h2>Cara pintu menutup</h2>
+    <p>Pintu ${s.DOOR} cm bertingkat mengikuti rangka. Pelat depan ${f1(s.FH)} × ${f1(s.FW)} × ${s.plate} cm masuk rata ke rangka, dengan sisi miring ${s.taper}° supaya menekan rapat saat ditutup. Sumbat ${f1(s.PH)} × ${f1(s.PW)} × ${s.plug} cm masuk melewati tepi ${s.lip2} cm, lalu berhenti di tepi dalam ${s.lip1} cm sebelum ruang pakai. ${nb} baut keluar dari sumbat ke dinding kiri, dan ${nb} baut mati di sisi engsel masuk ke dinding kanan saat pintu ditutup.</p>
+    <h2>Dibaca dari sketsa</h2><ul>
+      ${NOTES[n].map(t => `<li>${t}</li>`).join('')}
+      <li>Engsel di kanan, pintu membuka penuh 180°. Engsel las model blok 6 cm (spek), titik tengahnya sekitar 7 cm dari atas dan bawah. Gambar depan melukisnya sekitar 8 cm panjang.</li>
+      <li>Handle tiga sirip Ø10 cm di kiri, dial Ø9.8 cm dengan tudung pelindung intip, kunci dimple Ø5 cm tepat di bawah dial. Handle ke dial 13.5 cm, dial ke kunci 8.9 cm.</li>
+      <li>Tonjolan kecil di sisi engsel pada tampak belakang pintu dibaca sebagai baut mati (tetap, tidak bergerak), setinggi baut di sisi kunci.</li>
+      <li>Rak dan ${s.locker ? 'locker' : 'tinggi rak'} diukur dari gambar depan bodi. Kedalaman rak${s.locker ? ', kedalaman locker dan model kunci locker' : ''} tidak ada di gambar, jadi perkiraan.</li>
+      <li>Kemiringan 10° berasal dari revisi Size 1 sebelumnya. Lembar P1 ini tidak menyebutnya.</li>
+      <li>Posisi dial, kunci, handle, baut, rak dan engsel diukur dari garis PDF, jadi mendekati, bukan persis.</li>
+    </ul>`;
+};
+
+// ---------- PILIH UKURAN ----------
+const HASH = { '#1': 1, '#2': 2, '#3': 3, '#4': 4, '#5': 5, '#6': 6, '#semua': 0 };
+const sizeBtns = [...document.querySelectorAll('[data-size]')];
+let shown = -1;                        // ukuran yang sedang tampil
+const showInfo = n => {
+  shown = n;
+  renderSpec(n);
+  $('title').textContent = n ? `STAGG KONIG, Size ${n}` : 'STAGG KONIG, semua ukuran';
+  document.title = n ? `STAGG Konig Size ${n}` : 'STAGG Konig Size 1–6';
+  sizeBtns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.size === n)));
+  try { history.replaceState(null, '', n ? '#' + n : '#semua'); } catch (e) { /* di dalam Apps Script boleh gagal */ }
+};
+let onSize = showInfo;                 // tanpa 3D: hanya ganti tabel
+sizeBtns.forEach(b => b.addEventListener('click', () => onSize(+b.dataset.size)));
+const first = HASH[location.hash] ?? 1;
+showInfo(first);
+addEventListener('hashchange', () => { const k = HASH[location.hash]; if (k !== undefined && k !== shown) onSize(k); });
+
+const start = () => {
+  THREE.ColorManagement.legacyMode = false;
+
+  // ---------- 1. RENDERER, KAMERA, CAHAYA ----------
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  view.appendChild(renderer.domElement);
+  const labels = new THREE.CSS2DRenderer();
+  labels.domElement.className = 'labels';
+  view.appendChild(labels.domElement);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(32, 1, 5, 6000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI * 0.495;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 0.45));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.4);
+  scene.add(fill);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.2 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  const grid = new THREE.GridHelper(1200, 240);  // kotak 5 cm, seperti kertas gambar
+  grid.material.vertexColors = false;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.09;
+  grid.material.depthWrite = false;
+  grid.position.y = 0.02;
+  scene.add(grid);
+
+  // ---------- 2. MATERIAL ----------
+  const canvasTex = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'));
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+  };
+  const noise = canvasTex(128, 128, x => {
+    const img = x.createImageData(128, 128);
+    for (let i = 0; i < img.data.length; i += 4) { const v = 205 + Math.random() * 50; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    x.putImageData(img, 0, 0);
+  });
+  noise.wrapS = noise.wrapT = THREE.RepeatWrapping; noise.repeat.set(5, 5);
+  const speckle = canvasTex(128, 128, x => {      // permukaan baja tempa untuk engsel
+    x.fillStyle = '#c4c4c4'; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 500; i++) { const v = 150 + Math.random() * 90 | 0; x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  });
+  speckle.wrapS = speckle.wrapT = THREE.RepeatWrapping;
+  const hatch = canvasTex(64, 64, x => {          // arsiran potongan, seperti gambar teknik
+    x.fillStyle = '#dcd8cf'; x.fillRect(0, 0, 64, 64);
+    x.strokeStyle = '#2c2c2c'; x.lineWidth = 3;
+    for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 64); x.lineTo(i + 64, 0); x.stroke(); }
+  });
+  hatch.wrapS = hatch.wrapT = THREE.RepeatWrapping;
+  const hatch2 = canvasTex(64, 64, x => {         // arsiran arah sebaliknya untuk pintu, supaya beda dari bodi
+    x.fillStyle = '#cfd9e8'; x.fillRect(0, 0, 64, 64);
+    x.strokeStyle = '#2c2c2c'; x.lineWidth = 3;
+    for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); }
+  });
+  hatch2.wrapS = hatch2.wrapT = THREE.RepeatWrapping;
+  const knurl = canvasTex(64, 4, x => { for (let i = 0; i < 64; i++) { x.fillStyle = i % 8 < 4 ? '#d4d8dc' : '#5e636a'; x.fillRect(i, 0, 1, 4); } });
+  knurl.wrapS = THREE.RepeatWrapping; knurl.repeat.set(10, 1);
+  const dialFace = canvasTex(512, 512, x => {
+    x.fillStyle = '#1b1d20'; x.fillRect(0, 0, 512, 512);
+    x.translate(256, 256); x.strokeStyle = x.fillStyle = '#f2f2f2'; x.lineCap = 'round';
+    for (let i = 0; i < 100; i++) {
+      const a = i / 100 * Math.PI * 2, long = i % 5 === 0, r2 = long ? 212 : 228;
+      x.lineWidth = long ? 5 : 2.5; x.beginPath();
+      x.moveTo(Math.sin(a) * 246, -Math.cos(a) * 246); x.lineTo(Math.sin(a) * r2, -Math.cos(a) * r2); x.stroke();
+    }
+    x.font = '600 34px Nunito Sans, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let i = 0; i < 100; i += 10) { x.save(); x.rotate(i / 100 * Math.PI * 2); x.fillText(String(i), 0, -186); x.restore(); }
+  });
+
+  const M = {
+    paint: new THREE.MeshPhysicalMaterial({ color: 0x2f3236, roughness: 0.5, metalness: 0.2, clearcoat: 0.45, clearcoatRoughness: 0.35 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xe4e7ea, metalness: 1, roughness: 0.17 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0x41454b, metalness: 0.85, roughness: 0.38 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.8 }),
+    felt: new THREE.MeshStandardMaterial({ color: 0x6d6860, roughness: 1, map: noise, side: THREE.BackSide }),
+    shelf: new THREE.MeshStandardMaterial({ color: 0x8a847a, roughness: 0.95, map: noise }),
+    inner: new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.35, roughness: 0.6 }),   // kotak locker dalam
+    inner2: new THREE.MeshStandardMaterial({ color: 0x4a4e55, metalness: 0.35, roughness: 0.5 }),  // pintu locker dalam
+    red: new THREE.MeshStandardMaterial({ color: 0xd8261c, roughness: 0.5 }),
+    knurl: new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3, map: knurl }),
+    face: new THREE.MeshStandardMaterial({ map: dialFace, metalness: 0.4, roughness: 0.45 }),
+    hinge: new THREE.MeshStandardMaterial({ color: 0x5a5d62, metalness: 0.75, roughness: 0.55, map: speckle }),
+    pin: new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 1, roughness: 0.25 }),
+    cut: new THREE.MeshStandardMaterial({ map: hatch, roughness: 0.9 }),
+    cut2: new THREE.MeshStandardMaterial({ map: hatch2, roughness: 0.9 }),
+    figure: new THREE.MeshStandardMaterial({ color: 0xc3c6cb, roughness: 0.85 }),   // manekin pembanding tinggi
+    wood: new THREE.MeshStandardMaterial({ color: 0xb59c7c, roughness: 0.75 })      // meja pembanding
+  };
+
+  // ---------- 3. ALAT BANTU ----------
+  const add = (parent, geo, mat, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+  const cylZ = (r, h, seg = 48, rFront = r) => new THREE.CylinderGeometry(rFront, r, h, seg).rotateX(Math.PI / 2); // bagian bulat menghadap depan
+  const rbox = (w, h, d, r = 0) => r ? new THREE.RoundedBoxGeometry(w, h, d, 3, r) : new THREE.BoxGeometry(w, h, d); // r = 0: kotak tajam
+  const roundRect = (w, h, r) => {
+    const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    if (!r) { s.moveTo(x, y); s.lineTo(x + w, y); s.lineTo(x + w, y + h); s.lineTo(x, y + h); return s; }
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+  };
+  const hole = (w, h) => { const p = new THREE.Path(); p.moveTo(-w / 2, -h / 2); p.lineTo(w / 2, -h / 2); p.lineTo(w / 2, h / 2); p.lineTo(-w / 2, h / 2); return p; };
+  // Kotak untuk mode Potongan: sisi kanannya (yang terpotong) diberi arsiran
+  const cutBox = (parent, w, h, d, x, y, z, mat = M.paint, cm = M.cut) => {
+    const geo = new THREE.BoxGeometry(w, h, d), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < 4; i++) uv.setXY(i, (p.getZ(i) + z) / 3, (p.getY(i) + y) / 3);
+    return add(parent, geo, [cm, mat, mat, mat, mat, mat], x, y, z);
+  };
+  // Miringkan sisi: titik-titik di muka belakang kotak digeser sejauh TAPER, muka depan tetap
+  const TAPER = COMMON.plate * Math.tan(COMMON.taper * Math.PI / 180);   // 3 cm x tan 10° = 0.53 cm
+  const slant = (geo, moves) => {
+    geo.computeBoundingBox(); const b = geo.boundingBox, p = geo.attributes.position, e = 1e-4;
+    for (let i = 0; i < p.count; i++) {
+      if (p.getZ(i) > b.min.z + e) continue;
+      const x = p.getX(i), y = p.getY(i);
+      if (moves['+x'] && Math.abs(x - b.max.x) < e) p.setX(i, x + moves['+x']);
+      if (moves['-x'] && Math.abs(x - b.min.x) < e) p.setX(i, x + moves['-x']);
+      if (moves['+y'] && Math.abs(y - b.max.y) < e) p.setY(i, y + moves['+y']);
+      if (moves['-y'] && Math.abs(y - b.min.y) < e) p.setY(i, y + moves['-y']);
+    }
+    p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+  };
+  const cutBoxS = (parent, w, h, d, x, y, z, moves, mat = M.paint, cm = M.cut) => {
+    const geo = slant(new THREE.BoxGeometry(w, h, d), moves), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < 4; i++) uv.setXY(i, (p.getZ(i) + z) / 3, (p.getY(i) + y) / 3);
+    return add(parent, geo, [cm, mat, mat, mat, mat, mat], x, y, z);
+  };
+  const prism = (pts, len) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z))), { depth: len, bevelEnabled: false }).rotateX(Math.PI / 2); // profil dilihat dari atas, ditarik ke bawah
+
+  // ---------- 4. BENTUK ENGSEL (sama untuk semua ukuran) ----------
+  // Engsel las model blok, panjang total 6 cm. Bawah: knuckle segi delapan dilas ke rangka. Atas: blok baji dilas ke pintu. Pin baja di tengah.
+  const HG = { hexW: 2.6, hexL: 2.7, gap: 0.3, pinR: 0.55, tall: 2.9 };
+  HG.wedgeL = COMMON.hingeLen - HG.hexL - HG.gap;
+  const hw = HG.hexW / 2, hd = HG.tall / 2, ch = 0.5;
+  const hexGeo = prism([[-hw + ch, -hd], [hw - ch, -hd], [hw, -hd + ch], [hw, hd - ch], [hw - ch, hd], [-hw + ch, hd], [-hw, hd - ch], [-hw, -hd + ch]], HG.hexL);
+  const wedgeGeo = prism([[1.2, -hd], [-3.8, -hd], [-3.8, -0.35], [-1.6, hd], [0.9, hd], [1.2, hd - 0.3]], HG.wedgeL); // tebal di pin, menipis ke tengah pintu
+  // Engsel 10 cm (supplier): knuckle 2.8 x 2.9 x 5 cm di rangka, blok 10 x 2.9 x 3.5 cm di pintu, total 8.8 cm
+  const kc = 0.4, kw = 1.4;
+  const knuckle10 = prism([[-kw + kc, -hd], [kw - kc, -hd], [kw, -hd + kc], [kw, hd - kc], [kw - kc, hd], [-kw + kc, hd], [-kw, hd - kc], [-kw, -hd + kc]], 5);
+  const block10 = prism([[1.4, -hd], [-8.6, -hd], [-8.6, -hd + 1.2], [-6.2, hd], [1.1, hd], [1.4, hd - 0.3]], 3.5);
+
+  // ---------- 5. DIAL, KUNCI, HANDLE (gambar pabrik dan supplier) ----------
+  const dialG = (parent, x, y, z) => {                    // dial gambar, Ø9.8 dengan tudung pelindung intip
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    add(g, cylZ(4.9, 0.8, 64, 4.8), M.chrome, 0, 0, 0.4);                       // cincin dasar Ø9.8
+    const hood = new THREE.Shape(), a0 = -0.2, a1 = Math.PI + 0.2;               // tudung di setengah atas
+    hood.absarc(0, 0, 4.9, a0, a1, false); hood.absarc(0, 0, 4.25, a1, a0, true);
+    add(g, new THREE.ExtrudeGeometry(hood, { depth: 3.8, bevelEnabled: false, curveSegments: 40 }), M.chrome, 0, 0, 0.8); // ujung = 46 mm dari pintu
+    add(g, new THREE.BoxGeometry(0.45, 0.8, 0.2), M.red, 0, 3.55, 0.9);
+    const spin = new THREE.Group(); spin.position.z = 0.8; g.add(spin);
+    add(spin, cylZ(2.9, 1.6, 64), [M.knurl, M.black, M.black], 0, 0, 0.8);
+    add(spin, new THREE.CircleGeometry(2.9, 64), M.face, 0, 0, 1.61);
+    add(spin, cylZ(1.25, 1.3, 40, 1.1), M.chrome, 0, 0, 2.25);
+    return { g, spin };
+  };
+  const keyG = (parent, x, y, z) => {                     // kunci dimple gambar, ring Ø5
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    add(g, cylZ(2.5, 0.6, 48, 2.35), M.chrome, 0, 0, 0.3);
+    add(g, cylZ(1.6, 0.12, 40), M.steel, 0, 0, 0.66);
+    add(g, cylZ(0.4, 0.06, 20), M.black, 0, 0.3, 0.73);
+    add(g, new THREE.BoxGeometry(0.32, 1.1, 0.06), M.black, 0, -0.25, 0.73);
+    return g;
+  };
+  const lobe = new THREE.Shape();                         // handle tiga sirip, Ø10.4
+  for (let i = 0; i <= 120; i++) {
+    const a = i / 120 * Math.PI * 2, r = 3.6 + 1.6 * Math.cos(3 * (a - Math.PI / 2));
+    const px = Math.cos(a) * r, py = Math.sin(a) * r;
+    i ? lobe.lineTo(px, py) : lobe.moveTo(px, py);
+  }
+  const lobeGeo = new THREE.ExtrudeGeometry(lobe, { depth: 0.9, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 3 });
+  const handleG = (parent, x, y, z) => {
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    add(g, cylZ(1.7, 1.3, 40), M.chrome, 0, 0, 0.65);
+    add(g, lobeGeo, M.chrome, 0, 0, 1.4);
+    add(g, cylZ(2.4, 0.4, 48, 2.2), M.steel, 0, 0, 2.7);
+    return g;
+  };
+  // Komponen supplier. LS-511, LS-620, handle segitiga dan engsel 10 cm: ukuran perkiraan dari foto.
+  const scaleTex = canvasTex(2048, 128, x => {            // skala angka 0-99 di kerucut LS-511
+    x.fillStyle = '#d6d9dc'; x.fillRect(0, 0, 2048, 128);
+    x.fillStyle = x.strokeStyle = '#1c1c1c'; x.font = '700 54px Nunito Sans, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let i = 0; i < 100; i++) {
+      const px = (1 - i / 100) * 2048;                   // angka naik searah jarum jam
+      x.lineWidth = i % 5 ? 2 : 4; x.beginPath(); x.moveTo(px, 0); x.lineTo(px, i % 5 ? 20 : 32); x.stroke();
+      if (i % 10 === 0) { x.save(); x.translate(px, 82); x.rotate(Math.PI); x.fillText(String(i), 0, 0); x.restore(); }
+    }
+  });
+  scaleTex.wrapS = THREE.RepeatWrapping;
+  const scaleMat = new THREE.MeshStandardMaterial({ map: scaleTex, metalness: 0.5, roughness: 0.35 });
+  const chromeD = M.chrome.clone(); chromeD.side = THREE.DoubleSide;
+  const ls511 = (parent, x, y, z) => {                    // kombinasi LS-511, Ø6.5 cm, menonjol ±2.6 cm
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    add(g, cylZ(3.25, 0.25, 72), M.black, 0, 0, 0.125);
+    add(g, new THREE.BoxGeometry(0.3, 0.12, 0.06), M.red, 0, 3.18, 0.28);
+    const spin = new THREE.Group(); spin.position.z = 0.25; g.add(spin);
+    add(spin, new THREE.CylinderGeometry(2.3, 3.1, 1, 120, 1, true).rotateX(Math.PI / 2), scaleMat, 0, 0, 0.5);
+    add(spin, new THREE.RingGeometry(2.05, 2.3, 72), M.chrome, 0, 0, 1);
+    add(spin, cylZ(2.1, 1.2, 96), [M.knurl, M.chrome, M.chrome], 0, 0, 1.6);
+    add(spin, cylZ(1.75, 0.12, 72), M.black, 0, 0, 2.26);
+    return { g, spin };
+  };
+  const ls620 = (parent, x, y, z) => {                    // kunci LS-620, ring Ø3.8 cm
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    add(g, cylZ(1.9, 0.2, 48, 1.75), M.chrome, 0, 0, 0.1);
+    const pts = [[0, 0], [1.3, 0], [1.3, 0.3], [1.2, 0.52], [1, 0.64], [0.8, 0.68], [0, 0.68]].map(([r, h]) => new THREE.Vector2(r, h));
+    add(g, new THREE.LatheGeometry(pts, 48).rotateX(Math.PI / 2), chromeD, 0, 0, 0.2);
+    add(g, new THREE.RingGeometry(0.72, 0.8, 40), M.black, 0, 0, 0.885);
+    add(g, new THREE.BoxGeometry(1, 0.22, 0.04), M.black, 0, 0, 0.89);
+    return g;
+  };
+  const brushed = canvasTex(256, 256, x => {             // logam brushed melingkar untuk tutup tengah
+    x.fillStyle = '#c9cdd1'; x.fillRect(0, 0, 256, 256);
+    for (let r = 2; r < 128; r += 2) { const v = 165 + Math.random() * 75 | 0; x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = 1.2; x.beginPath(); x.arc(128, 128, r, 0, Math.PI * 2); x.stroke(); }
+  });
+  const grain = canvasTex(256, 256, x => {               // tekstur kulit (leather grain) di badan handle
+    const img = x.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) { const v = (Math.random() < 0.5 ? 90 : 170) + Math.random() * 40; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    x.putImageData(img, 0, 0);
+  });
+  grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(0.6, 0.6);
+  const triMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, roughness: 0.7, metalness: 0.2, bumpMap: grain, bumpScale: 0.02 });
+  const discMat = new THREE.MeshStandardMaterial({ map: brushed, metalness: 1, roughness: 0.3 });
+  // segitiga bersudut bulat: 3 sudut (jari-jari 1.8 cm) disambung sisi yang sedikit cekung
+  const triShape = new THREE.Shape(); {
+    const D = 3, rc = 1.8, cv = 0.5, pts = [];
+    for (let i = 0; i < 3; i++) {
+      const ca = Math.PI / 2 + i * 2 * Math.PI / 3, cn = Math.PI / 2 + (i + 1) * 2 * Math.PI / 3;
+      for (let j = 0; j <= 16; j++) { const a = ca - Math.PI / 3 + (2 * Math.PI / 3) * j / 16; pts.push([D * Math.cos(ca) + rc * Math.cos(a), D * Math.sin(ca) + rc * Math.sin(a)]); }
+      const nn = ca + Math.PI / 3, nx = Math.cos(nn), ny = Math.sin(nn);
+      const ax = D * Math.cos(ca) + rc * nx, ay = D * Math.sin(ca) + rc * ny, bx = D * Math.cos(cn) + rc * nx, by = D * Math.sin(cn) + rc * ny;
+      for (let j = 1; j < 16; j++) { const t = j / 16, d = cv * Math.sin(Math.PI * t); pts.push([ax + (bx - ax) * t - nx * d, ay + (by - ay) * t - ny * d]); }
+    }
+    pts.forEach(([px, py], i) => (i ? triShape.lineTo(px, py) : triShape.moveTo(px, py)));
+  }
+  const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: 1.1, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 4, curveSegments: 4 });
+  const triangle = (parent, x, y, z) => {                 // handle segitiga zinc alloy, hitam bertekstur, ±Ø10 cm (perkiraan dari foto)
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    const turn = new THREE.Group(); g.add(turn);
+    add(turn, cylZ(1, 0.9, 32), M.chrome, 0, 0, 0.45);
+    add(turn, triGeo, triMat, 0, 0, 1.2);
+    add(turn, cylZ(2.05, 0.15, 64), M.chrome, 0, 0, 2.68);
+    add(turn, new THREE.CircleGeometry(2, 64), discMat, 0, 0, 2.76);
+    return { g, turn };
+  };
+
+  // ---------- 6. GARIS UKURAN ----------
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const inkL = new THREE.LineBasicMaterial({ toneMapped: false }), accL = new THREE.LineBasicMaterial({ toneMapped: false });
+  const inkD = new THREE.MeshBasicMaterial({ toneMapped: false }), accD = new THREE.MeshBasicMaterial({ toneMapped: false });
+  const dot = new THREE.SphereGeometry(0.38, 12, 8);
+  const KIND = { out: [inkL, inkD, 'dim'], in: [accL, accD, 'dim in'], tk: [inkL, inkD, 'dim tk'], tkd: [inkL, inkD, 'dim tk'], cmp: [inkL, inkD, 'dim sz'] };
+  const makeTagger = tags => {
+    const tag = (grp, text, pos, kind) => {
+      const d = document.createElement('div'); d.className = KIND[kind][2]; d.textContent = text;
+      const o = new THREE.CSS2DObject(d); o.position.copy(pos); grp.add(o); tags[kind].push(o); return o;
+    };
+    // lab: geser label dari tengah garis (dengan garis penunjuk), supaya label tidak bertumpuk
+    const dim = (grp, a, b, text, kind, ext = [], r = 1, lab = null) => {
+      const mid = a.clone().lerp(b, 0.5), at = lab ? mid.clone().add(lab) : mid;
+      grp.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([a, b, ...ext, ...(lab ? [mid, at] : [])]), KIND[kind][0]));
+      for (const p of [a, b]) { const m = new THREE.Mesh(dot, KIND[kind][1]); m.position.copy(p); m.scale.setScalar(r); grp.add(m); }
+      return tag(grp, text, at, kind);
+    };
+    return { tag, dim };
+  };
+
+  // ---------- 7. SATU BRANKAS UTUH (dipanggil per ukuran) ----------
+  const buildSafe = (n, opt = {}) => {
+    const S = derive(n), C = !!opt.compare;              // C = mode Semua: pintu selalu tertutup, tanpa potongan
+    const { W, H, D, iW, iH, iD, FW, FH, PW, PH, DOOR, WALL } = S;
+    const BACK = S.back;                                  // dinding belakang
+    if (Math.abs(BACK + iD + DOOR - D) > 0.01) console.warn(`Size ${n}: ${BACK} + ${iD} + ${DOOR} tidak sama dengan D ${D}`);
+    const ZF = D / 2, ZB = -D / 2, MY = H / 2;            // muka depan, muka belakang, tengah tinggi
+    const XP = W / 2 - S.lip3 / 2, ZP = ZF + 1.45;        // garis pin engsel: tengah engsel setinggi 29 mm
+    const root = new THREE.Group(); scene.add(root);
+    const m = { n, S, root, tags: { out: [], in: [], tk: [], tkd: [], cmp: [] } };
+    const T = TAPER, g = S.gap;
+
+    // Bodi: dinding belakang, ruang pakai, ruang sumbat, rangka depan
+    const body = new THREE.Group(); root.add(body);
+    const full = new THREE.Group(), half = new THREE.Group(); body.add(full, half); // utuh / dipotong setengah
+    const slab = (hw2, hh, depth, z0) => {
+      const s = roundRect(W, H, S.corner); if (hw2) s.holes.push(hole(hw2, hh));
+      return add(full, new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 }), M.paint, 0, MY, z0);
+    };
+    const zCav = ZB + BACK, zPlug = ZF - DOOR, zFrame = ZF - S.plate;   // awal tiap bagian dari belakang
+    slab(0, 0, BACK, ZB);                    // dinding belakang
+    slab(iW, iH, iD, zCav);                  // dinding di sekeliling ruang pakai
+    slab(PW, PH, S.plug, zPlug);             // dinding di sekeliling lubang sumbat
+    const zc = zCav + iD / 2, zt = zPlug + S.plug / 2, zfr = zFrame + S.plate / 2;
+    // rangka depan: lubang FW x FH di muka, menyempit 10° ke belakang
+    add(full, slant(new THREE.BoxGeometry(W, S.lip3, S.plate), { '-y': -T }), M.paint, 0, H - S.lip3 / 2, zfr);
+    add(full, slant(new THREE.BoxGeometry(W, S.lip3, S.plate), { '+y': T }), M.paint, 0, S.lip3 / 2, zfr);
+    add(full, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '+x': T, '+y': -T, '-y': T }), M.paint, -W / 2 + S.lip3 / 2, MY, zfr);
+    add(full, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '-x': -T, '+y': -T, '-y': T }), M.paint, W / 2 - S.lip3 / 2, MY, zfr);
+    const wc = (H - iH) / 2, wt = (H - PH) / 2;           // tebal dinding atas/bawah di ruang pakai dan di ruang sumbat
+    const zBolt = zPlug + S.plug / 2;
+
+    if (!C) {
+      add(full, new THREE.BoxGeometry(iW - 0.06, iH - 0.06, iD - 0.04), M.felt, 0, MY, zc).castShadow = false;
+      const hx = W / 2, cx = -W / 4;                      // potongan: hanya setengah kiri
+      cutBox(half, hx, H, BACK, cx, MY, ZB + BACK / 2);
+      cutBox(half, hx, wc, iD, cx, H - wc / 2, zc);
+      cutBox(half, hx, wc, iD, cx, wc / 2, zc);
+      add(half, new THREE.BoxGeometry((W - iW) / 2, iH, iD), M.paint, -W / 2 + (W - iW) / 4, MY, zc);
+      cutBox(half, hx, wt, S.plug, cx, H - wt / 2, zt);
+      cutBox(half, hx, wt, S.plug, cx, wt / 2, zt);
+      add(half, new THREE.BoxGeometry((W - PW) / 2, PH, S.plug), M.paint, -W / 2 + (W - PW) / 4, MY, zt);
+      cutBoxS(half, hx, S.lip3, S.plate, cx, H - S.lip3 / 2, zfr, { '-y': -T });
+      cutBoxS(half, hx, S.lip3, S.plate, cx, S.lip3 / 2, zfr, { '+y': T });
+      add(half, slant(new THREE.BoxGeometry(S.lip3, FH, S.plate), { '+x': T, '+y': -T, '-y': T }), M.paint, -W / 2 + S.lip3 / 2, MY, zfr);
+      add(half, new THREE.BoxGeometry(iW / 2 - 0.03, iH - 0.06, iD - 0.04), M.felt, -iW / 4 + 0.015, MY, zc).castShadow = false;
+
+      // Rak: tebal 1 cm seperti di gambar, kedalaman ruang dalam - 2 cm (perkiraan)
+      const shD = iD - 2, shZ = zCav + 0.5 + shD / 2;
+      for (const y of S.shelves) {
+        add(full, new THREE.BoxGeometry(iW - 0.1, 1, shD), M.shelf, 0, y + 0.5, shZ);
+        cutBox(half, (iW - 0.1) / 2, 1, shD, -(iW - 0.1) / 4, y + 0.5, shZ, M.shelf);
+      }
+      // Locker dalam (Size 3-6): kotak setinggi S.locker di lantai, selebar ruang dalam, pintu berkunci
+      if (S.locker) {
+        const lD = iD - 1.2, top = wc + S.locker, fz = zCav + lD;   // kedalaman locker (perkiraan), tinggi atas, muka depan
+        const fh = S.locker - 0.5, fy = wc + fh / 2;
+        add(full, new THREE.BoxGeometry(iW - 0.1, 0.5, lD), M.inner, 0, top - 0.25, zCav + lD / 2);   // tutup atas
+        add(full, new THREE.BoxGeometry(iW - 0.1, fh, 0.5), M.inner, 0, fy, fz - 0.25);                // muka depan
+        add(full, rbox(iW - 2, fh - 1.6, 0.25), M.inner2, 0, fy, fz + 0.125);                         // pintu locker
+        add(full, cylZ(0.95, 0.9, 32), M.chrome, 0, S.lockKeyY, fz + 0.7);                            // tombol buka
+        add(full, cylZ(0.75, 0.2, 32), M.chrome, 0, S.lockKeyY - 3.6, fz + 0.35);                     // lubang kunci locker
+        add(full, new THREE.BoxGeometry(0.22, 0.8, 0.04), M.black, 0, S.lockKeyY - 3.6, fz + 0.47);
+        cutBox(half, (iW - 0.1) / 2, 0.5, lD, -(iW - 0.1) / 4, top - 0.25, zCav + lD / 2, M.inner);
+        cutBox(half, (iW - 0.1) / 2, fh, 0.5, -(iW - 0.1) / 4, fy, fz - 0.25, M.inner);
+        cutBox(half, (iW - 2) / 2, fh - 1.6, 0.25, -(iW - 2) / 4, fy, fz + 0.125, M.inner2);
+      }
+      // Lubang tempat baut mengunci (kiri) dan lubang baut mati (kanan)
+      for (const y of S.bolts) {
+        const c = new THREE.Mesh(new THREE.CircleGeometry(S.boltR + 0.12, 32), M.black);
+        c.rotation.y = Math.PI / 2; c.position.set(-PW / 2 + 0.02, MY + y, zBolt); body.add(c);
+        const d = new THREE.Mesh(new THREE.CircleGeometry(1.3, 28), M.black);
+        d.rotation.y = -Math.PI / 2; d.position.set(PW / 2 - 0.02, MY + y, zBolt); full.add(d);
+      }
+    }
+
+    // Pintu: berputar di pin engsel
+    const pivot = new THREE.Group(); pivot.position.set(XP, 0, ZP); root.add(pivot);
+    const door = new THREE.Group(); door.position.set(-XP, 0, -ZP); pivot.add(door);
+    const doorFull = new THREE.Group(), doorHalf = new THREE.Group(); door.add(doorFull, doorHalf);
+    const zBack = zPlug;
+    add(doorFull, slant(new THREE.BoxGeometry(FW - 2 * g, FH - 2 * g, S.plate), { '+x': -T, '-x': T, '+y': -T, '-y': T }), M.paint, 0, MY, zfr); // pelat depan 3 cm, sisi miring 10°
+    add(doorFull, rbox(PW - 2 * g, PH - 2 * g, S.plug), M.paint, 0, MY, zt);               // sumbat 5 cm
+    add(doorFull, rbox(iW - 0.8, iH - 0.8, 0.3), M.steel, 0, MY, zBack - 0.15);            // tutup kunci
+    if (!C) {
+      cutBoxS(doorHalf, (FW - 2 * g) / 2, FH - 2 * g, S.plate, -(FW - 2 * g) / 4, MY, zfr, { '-x': T, '+y': -T, '-y': T }, M.paint, M.cut2);
+      cutBox(doorHalf, (PW - 2 * g) / 2, PH - 2 * g, S.plug, -(PW - 2 * g) / 4, MY, zt, M.paint, M.cut2);
+      cutBox(doorHalf, (iW - 0.8) / 2, iH - 0.8, 0.3, -(iW - 0.8) / 4, MY, zBack - 0.15, M.steel, M.cut2);
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) add(sx < 0 ? door : doorFull, cylZ(0.45, 0.25, 20), M.chrome, sx * (iW / 2 - 1.6), MY + sy * (iH / 2 - 1.6), zBack - 0.42);
+    }
+
+    // Engsel: [di rangka, di pintu]
+    const hingeSets = { sampel: [new THREE.Group(), new THREE.Group()], h10: [new THREE.Group(), new THREE.Group()] };
+    full.add(hingeSets.sampel[0], hingeSets.h10[0]); doorFull.add(hingeSets.sampel[1], hingeSets.h10[1]);
+    const y10 = H / 2 - 7.9;                              // engsel 10 cm: tengahnya 7.9 cm dari atas/bawah supaya tetap di dalam pelat
+    for (const s of [-1, 1]) {
+      const bottom = MY + s * S.hingeY - S.hingeLen / 2;
+      add(hingeSets.sampel[0], hexGeo, M.hinge, XP, bottom + HG.hexL, ZP);
+      add(hingeSets.sampel[0], new THREE.CylinderGeometry(HG.pinR, HG.pinR, HG.gap + 1.2, 24), M.pin, XP, bottom + HG.hexL + HG.gap / 2, ZP);
+      add(hingeSets.sampel[1], wedgeGeo, M.hinge, XP, S.hingeLen + bottom, ZP);
+      const b10 = MY + s * y10 - 4.4;
+      add(hingeSets.h10[0], knuckle10, M.hinge, XP, b10 + 5, ZP);
+      add(hingeSets.h10[0], new THREE.CylinderGeometry(HG.pinR, HG.pinR, 1.5, 24), M.pin, XP, b10 + 5.15, ZP);
+      add(hingeSets.h10[1], block10, M.hinge, XP, b10 + 8.8, ZP);
+    }
+
+    // Baut (keluar dari sumbat ke kiri) dan baut mati (tetap, di sisi engsel)
+    const BL = 5;
+    m.bolts = S.bolts.map(y => add(door, new THREE.CylinderGeometry(S.boltR, S.boltR, BL, 32).rotateZ(Math.PI / 2), M.chrome, 0, MY + y, zBolt));
+    m.boltX = t => -(PW / 2 - g) + 0.05 - t * S.throw + BL / 2;  // t = 1 keluar, 0 masuk
+    for (const y of S.bolts) add(doorFull, new THREE.CylinderGeometry(1, 1, 3, 28).rotateZ(Math.PI / 2), M.chrome, PW / 2 - g + 1.2 - 1.5, MY + y, zBolt); // menonjol 1.2 cm
+
+    // Dial, kunci, handle: versi gambar dan versi supplier
+    const dial = dialG(doorFull, S.dialX, S.dialY, ZF);
+    const key = keyG(doorFull, S.keyX, S.keyY, ZF);
+    m.handle = handleG(door, S.handleX, S.handleY, ZF);
+    m.spin = dial.spin;
+    m.d511 = ls511(doorFull, S.dialX, S.dialY, ZF);
+    const k620 = ls620(doorFull, S.keyX, S.keyY, ZF);
+    m.tri = triangle(door, S.handleX, S.handleY, ZF);
+    m.PARTS = {
+      dial: { gambar: [dial.g], ls511: [m.d511.g] },
+      key: { gambar: [key], ls620: [k620] },
+      handle: { gambar: [m.handle], segitiga: [m.tri.g] },
+      hinge: { sampel: hingeSets.sampel, h10: hingeSets.h10 }
+    };
+    Object.assign(m, { pivot, full, half, doorFull, doorHalf });
+
+    // Bingkai kamera untuk ukuran ini (angka asli disetel untuk Size 1, lalu diskalakan)
+    const tall = Math.max(0, H - 45), needH = H * 1.25 + 7 + tall * 0.12;   // brankas tinggi diberi ruang lebih di atas
+    m.F = { needH, u: needH / 47.6, closedW: (W + D) * 0.9, openW: (2 * W + D) * 0.86, pan: W * 0.39, tY: H * 0.42 + tall * 0.03, cutX: -W * 0.13, cutY: H * 0.46, cutW: (W + D) * 0.76 };
+    if (C) return m;
+
+    // Garis ukuran
+    const u = m.F.u, { tag, dim } = makeTagger(m.tags), r = Math.sqrt(u);
+    const outer = new THREE.Group(), inner = new THREE.Group(), thick = new THREE.Group(), doorDims = new THREE.Group();
+    root.add(outer, inner, thick); door.add(doorDims);
+    Object.assign(m, { outer, inner, thick, doorDims });
+    // ukuran luar
+    const ox = -W / 2 - 5 * u, oz = ZF + 6 * u, L = -W / 2, R = W / 2;
+    dim(outer, V(L, 0.05, oz), V(R, 0.05, oz), `L ${W} cm`, 'out', [V(L, 0.05, ZF + 0.6), V(L, 0.05, oz + 1), V(R, 0.05, ZF + 0.6), V(R, 0.05, oz + 1)], r);
+    dim(outer, V(ox, 0, ZF), V(ox, H, ZF), `T ${H} cm`, 'out', [V(L - 0.6, H, ZF), V(ox - 1, H, ZF)], r);
+    dim(outer, V(ox, 0.05, ZB), V(ox, 0.05, ZF), `D ${D} cm`, 'out', [V(L - 0.6, 0.05, ZB), V(ox - 1, 0.05, ZB), V(L - 0.6, 0.05, ZF), V(ox - 1, 0.05, ZF)], r);
+    // ukuran dalam (saat pintu dibuka)
+    const fy = wc + 0.15, fz = zBack - 0.6, dy = S.locker ? wc + S.locker + 0.15 : fy;   // ada locker: garis D di atas locker
+    dim(inner, V(-iW / 2, fy, fz), V(iW / 2, fy, fz), `Dalam L ${iW}`, 'in');
+    dim(inner, V(iW / 2 - 0.6, wc, fz), V(iW / 2 - 0.6, H - wc, fz), `Dalam T ${iH}`, 'in');
+    dim(inner, V(iW / 2 - 0.6, dy, zCav), V(iW / 2 - 0.6, dy, zBack), `Dalam D ${iD}`, 'in');
+    tag(inner, `Bibir 3: ${S.lip3} cm`, V(-FW / 2 - S.lip3 / 2, MY + 4 * u, ZF + 0.1), 'in');
+    tag(inner, `Bibir 2: ${S.lip2} cm`, V(FW / 4, H - S.lip3 - S.lip2 / 2, zFrame + 0.1), 'in');
+    tag(inner, `Bibir 1: ${S.lip1} cm`, V(-FW / 4, H - wt - S.lip1 / 2, zPlug + 0.1), 'in');
+    m.lipTags = m.tags.in.splice(-3);
+    // ketebalan (mode Potongan), digambar tepat di muka potongan
+    const X0 = 0.08;
+    dim(thick, V(X0, H - WALL, zc), V(X0, H, zc), `Atas ${WALL} cm`, 'tk', [], 1, V(0, -4.5 * u, 0));
+    dim(thick, V(X0, 0, zc), V(X0, WALL, zc), `Bawah ${WALL} cm`, 'tk', [], 1, V(0, 3 * u, 0));
+    dim(thick, V(X0, MY - 4.25 * u, ZB), V(X0, MY - 4.25 * u, ZB + BACK), `Belakang ${BACK} cm`, 'tk');
+    dim(thick, V(X0, 0, zfr), V(X0, S.lip3, zfr), `Bibir 3: ${S.lip3} cm`, 'tk', [], 1, V(0, -2 * u, 3 * u));
+    dim(thick, V(X0, H - S.lip3 - S.lip2, zt), V(X0, H - S.lip3, zt), `Bibir 2: ${S.lip2} cm`, 'tk');
+    dim(thick, V(X0, wc - S.lip1, zPlug - 2), V(X0, wc, zPlug - 2), `Bibir 1: ${S.lip1} cm`, 'tk');
+    const ys = 3 * u;                                     // di bawah handle, supaya tidak menutupi
+    dim(thick, V(-W / 2, ys, ZF + 0.3), V(-iW / 2, ys, ZF + 0.3), `Samping ${WALL} cm`, 'tk');
+    tag(thick, `Miring ${S.taper}°`, V(X0, H - S.lip3 + 3 * u, ZF + 2.5 * u), 'tk');
+    // ukuran pintu: brankas pendek di sekitar tengah, brankas tinggi di atas handle
+    const top = H - S.plate - 5 * u, low = S.handleY + 4 * u;
+    const [y1, y2, y3] = H < 45 ? [MY + 6.75 * u, MY + 1.75 * u, MY - 3.75 * u] : [top, (top + low) / 2, low];
+    dim(doorDims, V(X0, y1, zFrame), V(X0, y1, ZF), `Pelat ${S.plate} cm`, 'tkd');
+    dim(doorDims, V(X0, y2, zPlug), V(X0, y2, zFrame), `Sumbat ${S.plug} cm`, 'tkd');
+    dim(doorDims, V(X0, y3, zPlug), V(X0, y3, ZF), `Pintu ${DOOR} cm`, 'tkd');
+    return m;
+  };
+
+  // ---------- 8. MODE SEMUA: enam brankas, orang 166 cm, meja 70 cm ----------
+  const buildCompare = () => {
+    const gap = 8, list = [], tags = { cmp: [], out: [] }, { tag } = makeTagger(tags), ex = new THREE.Group(); scene.add(ex);
+    const sizeTags = [];
+    let x = 0;
+    for (let n = 1; n <= 6; n++) {
+      const mm = buildSafe(n, { compare: true }), s = mm.S;
+      mm.root.position.set(x + s.W / 2, 0, 25 - s.D / 2);  // muka depan semua sejajar
+      sizeTags.push(tag(ex, `Size ${n}`, V(x + s.W / 2, s.H + 6, 25), 'cmp'));
+      x += s.W + gap; list.push(mm);
+    }
+    // penggaris tinggi, garis tiap 25 cm
+    const rx = x - gap + 24, pts = [V(rx, 0, 25), V(rx, 175, 25)];
+    for (let h = 25; h <= 175; h += 25) pts.push(V(rx - (h % 50 ? 2 : 3.5), h, 25), V(rx + (h % 50 ? 2 : 3.5), h, 25));
+    ex.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), inkL));
+    const ruler = [50, 100, 150].map(h => tag(ex, `${h} cm`, V(rx + 14, h, 25), 'out'));
+    // manekin 166 cm (tinggi badan standar Indonesia)
+    const px = rx + 62, fig = new THREE.Group(); fig.position.set(px, 0, 10); ex.add(fig);
+    add(fig, new THREE.SphereGeometry(11, 32, 20), M.figure, 0, 155, 0);                    // kepala, puncak 166 cm
+    add(fig, new THREE.CylinderGeometry(5, 6, 8, 20), M.figure, 0, 141, 0);                 // leher
+    add(fig, new THREE.CapsuleGeometry(16, 34, 8, 24).scale(1, 1, 0.6), M.figure, 0, 111, 0); // badan 78-144
+    for (const s of [-1, 1]) {
+      add(fig, new THREE.CapsuleGeometry(7, 66, 8, 16).scale(1, 1, 0.9), M.figure, s * 8.5, 40, 0);  // kaki 0-80
+      add(fig, new THREE.CapsuleGeometry(4.5, 56, 8, 16), M.figure, s * 22, 108, 0).rotation.z = s * 0.08; // lengan
+    }
+    tag(ex, '166 cm', V(px, 174, 10), 'out');
+    // meja 70 cm
+    const tx = px + 78, table = new THREE.Group(); table.position.set(tx, 0, 10); ex.add(table);
+    add(table, new THREE.BoxGeometry(90, 3, 55), M.wood, 0, 68.5, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(table, new THREE.BoxGeometry(4, 67, 4), M.wood, sx * 41, 33.5, sz * 23.5);
+    tag(ex, 'Meja 70 cm', V(tx, 78, 10), 'out');
+    // geser semua supaya tengahnya di x = 0
+    const total = tx + 45, shift = -total / 2;
+    list.forEach(mm => { mm.root.position.x += shift; });
+    ex.position.x = shift;
+    return { models: list, ex, tags: [...tags.cmp, ...tags.out.filter(o => !ruler.includes(o))], sizeTags, ruler, w: total, h: 190 };
+  };
+
+  // ---------- 9. STATUS DAN ANIMASI ----------
+  let cur = null, cmp = null, models = [];
+  const st = { door: 0, bolts: 1, spin: 0, pan: 0, zoom: 1, fly: 0 };
+  const ui = { open: false, boltsOut: true, dims: true, cut: false, busy: false };
+  let aPan = 0, aZoom = 1, narrow = false, fly = null;
+  const DIR = V(-0.5, 0.42, 1).normalize(), CUT_DIR = V(1, 0.45, 0.7).normalize(), CMP_DIR = V(-0.2, 0.17, 1).normalize();
+  const openFrame = () => narrow ? { w: cur.F.openW * 0.8, pan: cur.S.W * 0.215 } : { w: cur.F.openW, pan: cur.F.pan };  // di HP kamera tetap dekat ke dalam
+  const fitDist = (w, h) => {
+    const v = Math.tan(camera.fov * Math.PI / 360);
+    return Math.max(h / 2 / v, w / 2 / (v * camera.aspect)) * 1.05;
+  };
+  const pose = () => {
+    if (!cur) { const t = V(0, 78, 0); return { t, p: t.clone().addScaledVector(CMP_DIR, fitDist(cmp.w + 10, cmp.h)) }; }
+    const F = cur.F;
+    if (ui.cut) { const t = V(st.pan + F.cutX, F.cutY, 0); return { t, p: t.clone().addScaledVector(CUT_DIR, fitDist(F.cutW, F.needH)) }; }
+    const t = V(st.pan, F.tY, 0);
+    return { t, p: t.clone().addScaledVector(DIR, fitDist(ui.open ? openFrame().w : F.closedW, F.needH)) };
+  };
+  const setModel = (mm, door, bolts, spin) => {          // pintu, baut, handle dan dial satu brankas
+    mm.pivot.rotation.y = door * Math.PI;
+    mm.bolts.forEach(b => { b.position.x = mm.boltX(bolts); });
+    const turn = -(1 - bolts) * Math.PI / 2;
+    mm.handle.rotation.z = turn; mm.tri.turn.rotation.z = turn;
+    mm.spin.rotation.z = spin; mm.d511.spin.rotation.z = spin;
+  };
+  const show = (list, on) => list.forEach(o => { o.visible = on; });
+  const apply = () => {
+    if (cur) setModel(cur, st.door, st.bolts, st.spin);
+    if (fly) {
+      controls.target.lerpVectors(fly.t0, fly.t1, st.fly);
+      camera.position.lerpVectors(fly.p0, fly.p1, st.fly);
+      if (st.fly >= 1) fly = null;
+    }
+    const off = camera.position.clone().sub(controls.target).multiplyScalar(st.zoom / aZoom);
+    controls.target.x += st.pan - aPan;
+    camera.position.copy(controls.target).add(off);
+    aPan = st.pan; aZoom = st.zoom;
+    if (cur) {
+      cur.full.visible = cur.doorFull.visible = !ui.cut;
+      cur.half.visible = cur.doorHalf.visible = ui.cut;
+      const showOut = ui.dims && !ui.cut && !(narrow && st.door > 0.6);
+      const showIn = ui.dims && !ui.cut && st.door > 0.6;
+      const showTk = ui.dims && ui.cut, showTkd = showTk && st.door < 0.05;
+      cur.outer.visible = showOut; cur.inner.visible = showIn; cur.thick.visible = showTk; cur.doorDims.visible = showTkd;
+      show(cur.tags.out, showOut); show(cur.tags.in, showIn); show(cur.lipTags, showIn && !narrow);
+      show(cur.tags.tk, showTk); show(cur.tags.tkd, showTkd);
+    }
+    if (cmp) { show(cmp.tags, ui.dims); show(cmp.ruler, ui.dims && !narrow); }
+  };
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let tweens = [];
+  const tween = (key, to, sec) => new Promise(res => {
+    if (reduce || !sec) { st[key] = to; res(); return; }
+    tweens.push({ key, from: st[key], to, t0: performance.now(), ms: sec * 1000, res });
+  });
+  const stepTweens = now => {
+    tweens = tweens.filter(t => {
+      const p = Math.min(1, (now - t.t0) / t.ms);
+      st[t.key] = t.from + (t.to - t.from) * ease(p);
+      if (p >= 1) { t.res(); return false; }
+      return true;
+    });
+  };
+  const flyTo = ({ t, p }, sec) => {
+    fly = { t0: controls.target.clone(), p0: camera.position.clone(), t1: t, p1: p };
+    st.fly = 0; return tween('fly', 1, sec);
+  };
+
+  const bDoor = $('bDoor'), bBolt = $('bBolt'), bDim = $('bDim'), bCut = $('bCut'), bHome = $('bHome');
+  const setBtns = () => {
+    bDoor.textContent = ui.open ? 'Tutup pintu' : 'Buka pintu';
+    bBolt.setAttribute('aria-pressed', String(ui.boltsOut));
+    bDim.setAttribute('aria-pressed', String(ui.dims));
+    bCut.setAttribute('aria-pressed', String(ui.cut));
+    bDoor.disabled = bBolt.disabled = bCut.disabled = ui.busy || !cur;   // mode Semua: pintu tetap tertutup
+    sizeBtns.forEach(b => { b.disabled = ui.busy; });
+  };
+  const run = async job => { if (ui.busy || !cur) return; ui.busy = true; setBtns(); await job(); ui.busy = false; setBtns(); };
+  const moveBolts = (out, sec) => { ui.boltsOut = out; setBtns(); return Promise.all([tween('bolts', out ? 1 : 0, sec), tween('spin', st.spin + (out ? -1 : 1) * Math.PI * 1.2, sec)]); };
+
+  bDoor.addEventListener('click', () => run(async () => {
+    if (!ui.open) {
+      if (st.bolts > 0) await moveBolts(false, 0.7);
+      ui.open = true; setBtns();
+      const fr = openFrame();
+      await Promise.all([tween('door', 1, 1.8), tween('pan', fr.pan, 1.8), tween('zoom', fitDist(fr.w, cur.F.needH) / fitDist(cur.F.closedW, cur.F.needH), 1.8)]);
+    } else {
+      if (st.bolts > 0) await moveBolts(false, 0.5);
+      ui.open = false; setBtns();
+      await Promise.all([tween('door', 0, 1.6), tween('pan', 0, 1.6), tween('zoom', 1, 1.6)]);
+      await moveBolts(true, 0.6);
+    }
+  }));
+  bBolt.addEventListener('click', () => run(() => moveBolts(!ui.boltsOut, 0.6)));
+  bDim.addEventListener('click', () => { ui.dims = !ui.dims; setBtns(); });
+  bCut.addEventListener('click', () => run(async () => { ui.cut = !ui.cut; setBtns(); await flyTo(pose(), 1.2); }));
+  const home = () => { const { t, p } = pose(); controls.target.copy(t); camera.position.copy(p); aPan = st.pan; aZoom = st.zoom; };
+  bHome.addEventListener('click', home);
+
+  // Komponen: pilihan berlaku untuk semua brankas di layar
+  const pick = { dial: 'gambar', key: 'gambar', handle: 'gambar', hinge: 'sampel' };
+  const setParts = () => { for (const mm of models) for (const slot in mm.PARTS) for (const opt in mm.PARTS[slot]) mm.PARTS[slot][opt].forEach(o => { o.visible = pick[slot] === opt; }); };
+  for (const slot in pick) {
+    const sel = $('p_' + slot); sel.value = pick[slot];
+    sel.addEventListener('change', () => { pick[slot] = sel.value; setParts(); });
+  }
+
+  const colours = [['Grafit', '#2f3236'], ['Gading', '#e6e1d4'], ['Biru dongker', '#22344f']];
+  const sws = $('sws');
+  sws.innerHTML = colours.map(([nm, col], i) => `<button class="sw" type="button" style="--c:${col}" aria-label="${nm}" title="${nm}" aria-pressed="${i === 0}" data-c="${col}"></button>`).join('');
+  sws.addEventListener('click', e => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    M.paint.color.set(b.dataset.c);
+    sws.querySelectorAll('.sw').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+
+  // Ganti ukuran: buang model lama (termasuk label HTML-nya), bangun yang baru
+  const keep = new Set([hexGeo, wedgeGeo, knuckle10, block10, lobeGeo, triGeo]);   // bentuk yang dipakai ulang
+  const dropSafe = obj => {
+    obj.traverse(o => { if (o.isCSS2DObject) o.element.remove(); if (o.geometry && o.geometry !== dot && !keep.has(o.geometry)) o.geometry.dispose(); });
+    scene.remove(obj);
+  };
+  const setLight = () => {
+    const R = cur ? Math.max(90, cur.S.H + 30, cur.S.W * 1.6 + 30) : cmp.w / 2 + 60;
+    const L = cur ? Math.max(140, cur.S.H * 1.6 + 60) : 520;
+    sun.position.set(-0.38, 0.76, 0.53).multiplyScalar(L);
+    Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 10, far: L * 2 + R });
+    sun.shadow.camera.updateProjectionMatrix();
+    fill.position.set(70, 40, -30).multiplyScalar(L / 131);
+    controls.minDistance = cur ? 30 * cur.F.u : 150;
+    controls.maxDistance = cur ? 420 * cur.F.u : 2400;
+  };
+  const sizeLabels = () => { if (cmp) cmp.sizeTags.forEach((o, i) => { o.element.textContent = narrow ? String(i + 1) : `Size ${i + 1}`; }); };
+  const setMode = k => {
+    if (ui.busy) return;
+    tweens = []; fly = null;
+    if (cur) { dropSafe(cur.root); cur = null; }
+    if (cmp) { cmp.models.forEach(mm => dropSafe(mm.root)); dropSafe(cmp.ex); cmp = null; }
+    Object.assign(st, { door: 0, bolts: 1, pan: 0, zoom: 1, fly: 0 });
+    ui.open = false; ui.boltsOut = true;
+    if (k) cur = buildSafe(k);
+    else { cmp = buildCompare(); ui.cut = false; cmp.models.forEach(mm => setModel(mm, 0, 1, 0)); }
+    models = cur ? [cur] : cmp.models;
+    setParts(); setLight(); sizeLabels();
+    apply(); home(); setBtns(); showInfo(k);
+  };
+  onSize = setMode;
+
+  const probe = $('probe');
+  const paintTheme = () => {
+    const ink = new THREE.Color(getComputedStyle(document.body).color), acc = new THREE.Color(getComputedStyle(probe).color);
+    inkL.color.copy(ink); inkD.color.copy(ink); grid.material.color.copy(ink);
+    accL.color.copy(acc); accD.color.copy(acc);
+  };
+  paintTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintTheme);
+  const themeWatch = new MutationObserver(paintTheme);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // ---------- 10. UKURAN LAYAR DAN LOOP ----------
+  let placed = false;
+  const resize = () => {
+    const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h); labels.setSize(w, h);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+    const was = narrow; narrow = w < 600;
+    if (was !== narrow) sizeLabels();
+    if (!placed) { home(); placed = true; }
+  };
+  setMode(first);
+  const sizeWatch = new ResizeObserver(resize);
+  sizeWatch.observe(view);
+  resize();
+  note.remove();
+  const frame = now => {
+    stepTweens(now);
+    apply();
+    controls.update();
+    renderer.render(scene, camera);
+    labels.render(scene, camera);
+  };
+  renderer.setAnimationLoop(frame);
+  /*TEST_HOOK*/
+};
+
+if (!window.THREE || !THREE.OrbitControls) note.textContent = 'Library 3D gagal dimuat. Cek koneksi internet lalu muat ulang.';
+else {
+  try { start(); }
+  catch (e) { note.textContent = 'Browser ini tidak bisa menjalankan 3D (WebGL).'; console.error(e); }
+}
+}
+</script>
+</body>
+</html>
